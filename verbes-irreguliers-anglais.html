@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verbes Irréguliers – English Hero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink:    #1a1a2e;
+            --ink2:   #2d3561;
+            --gold:   #c9a84c;
+            --gold2:  #f0d080;
+            --cream:  #faf8f2;
+            --paper:  #f2ede0;
+            --sage:   #4a7c59;
+            --sage2:  #6aab79;
+            --rose:   #c0392b;
+            --border: #d8cdb4;
+            --shadow: rgba(26,26,46,0.12);
+
+            /* Thème Anglais */
+            --en:    #1a5fa8;
+            --en2:   #4d8fd4;
+            --en-bg: #e4eef8;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        .hidden { display: none !important; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(26,95,168,0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(45,53,97,0.5) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: repeating-linear-gradient(
+                0deg, transparent, transparent 39px, rgba(201,168,76,0.04) 39px, rgba(201,168,76,0.04) 40px
+            );
+            pointer-events: none;
+        }
+
+        /* ═══ SHELL ═══ */
+        .app-shell {
+            position: relative;
+            width: min(1100px, 96vw);
+            min-height: min(700px, 95vh);
+            background: var(--cream);
+            border-radius: 24px;
+            box-shadow: 0 40px 120px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.2);
+            display: flex;
+            overflow: hidden;
+            animation: shellIn 0.6s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @keyframes shellIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ═══ SIDEBAR ═══ */
+        .sidebar {
+            width: 300px;
+            flex-shrink: 0;
+            background: var(--ink);
+            padding: 40px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: -100px; left: -100px;
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(26,95,168,0.18) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .logo-block { position: relative; z-index: 1; }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            display: block;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 14px rgba(26,95,168,0.55));
+        }
+
+        .logo-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--en2);
+            line-height: 1.1;
+            font-weight: 900;
+        }
+
+        .logo-sub {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.78rem;
+            margin-top: 6px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        /* Stats sidebar */
+        .sidebar-stats {
+            position: relative; z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(26,95,168,0.25);
+            border-radius: 12px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stat-icon { font-size: 1.5rem; }
+        .stat-info { flex: 1; }
+        .stat-label { color: rgba(255,255,255,0.4); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; }
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        /* Barre de progression sidebar */
+        .sidebar-progress { position: relative; z-index: 1; }
+
+        .prog-label {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+
+        .prog-bar-bg {
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .prog-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--en), var(--en2));
+            border-radius: 99px;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .prog-fraction {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.75rem;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        /* Conseil / hint box */
+        .conseil-box {
+            position: relative; z-index: 1;
+            background: rgba(26,95,168,0.15);
+            border: 1px solid rgba(77,143,212,0.3);
+            border-radius: 12px;
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            animation: fadeUp 0.4s ease both;
+        }
+
+        .conseil-box.visible { display: flex; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .conseil-titre {
+            color: var(--en2);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .conseil-texte {
+            color: rgba(255,255,255,0.75);
+            font-size: 0.82rem;
+            line-height: 1.55;
+        }
+
+        .conseil-exemple {
+            color: var(--en2);
+            font-size: 0.78rem;
+            font-style: italic;
+            padding-top: 4px;
+            border-top: 1px solid rgba(77,143,212,0.18);
+            line-height: 1.5;
+        }
+
+        /* ═══ MAIN ═══ */
+        .main-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ── SETUP ── */
+        #setup {
+            flex: 1;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            overflow-y: auto;
+        }
+
+        .setup-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--ink);
+            font-weight: 900;
+        }
+
+        .setup-header h2 .accent { color: var(--en); }
+
+        .setup-header p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .setup-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--ink2);
+            opacity: 0.6;
+            margin-bottom: 12px;
+        }
+
+        /* Range de verbes */
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .range-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 18px;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .range-group label {
+            color: #95a5a6;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .range-group input[type="number"] {
+            width: 60px;
+            border: none;
+            outline: none;
+            text-align: center;
+            font-size: 1.1rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--ink);
+            background: transparent;
+            -moz-appearance: textfield;
+        }
+
+        .range-group input[type="number"]::-webkit-outer-spin-button,
+        .range-group input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+        /* Colonnes à tester */
+        .cols-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .col-btn {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 18px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+            position: relative;
+        }
+
+        .col-btn:hover {
+            border-color: var(--en2);
+            background: var(--en-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26,95,168,0.12);
+        }
+
+        .col-btn.selected {
+            border-color: var(--en);
+            background: linear-gradient(135deg, #f0f5fc, #e4eef8);
+            box-shadow: 0 4px 16px rgba(26,95,168,0.15);
+        }
+
+        .col-btn .c-name {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--ink);
+            display: block;
+        }
+
+        .col-btn .c-ex {
+            font-size: 0.73rem;
+            color: #95a5a6;
+            display: block;
+            margin-top: 3px;
+            font-weight: 300;
+        }
+
+        .col-btn .c-check {
+            position: absolute;
+            top: 10px; right: 12px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .col-btn.selected .c-check { opacity: 1; }
+
+        /* Bouton lancer */
+        .btn-lancer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--en), #154e8a);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 20px 40px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 30px rgba(26,95,168,0.3);
+            margin-top: auto;
+        }
+
+        .btn-lancer:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(26,95,168,0.4);
+        }
+
+        .btn-lancer .arrow { font-size: 1.2rem; transition: transform 0.2s; }
+        .btn-lancer:hover .arrow { transform: translateX(4px); }
+
+        /* ── QUIZ ── */
+        #quiz {
+            flex: 1;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .quiz-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .verb-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--ink);
+            color: var(--en2);
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Carte principale de question */
+        .verb-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px 60px;
+            text-align: center;
+            box-shadow: 0 4px 30px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .verb-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--en), var(--en2), var(--gold));
+        }
+
+        .verb-question {
+            color: #95a5a6;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .verb-trad {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: var(--ink);
+            display: block;
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+
+        .verb-cols-chips {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .cols-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--en-bg);
+            color: var(--en);
+            border: 1px solid rgba(26,95,168,0.2);
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Zone de réponse — inputs multiples */
+        .answer-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--en);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-left: 4px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 18px 24px;
+            border: 3px solid var(--border);
+            border-radius: 14px;
+            font-size: 1.2rem;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--ink);
+            text-align: center;
+            outline: none;
+            transition: all 0.2s ease;
+            background: white;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .answer-input:focus {
+            border-color: var(--en2);
+            box-shadow: 0 0 0 4px rgba(26,95,168,0.1), 0 2px 10px var(--shadow);
+        }
+
+        .answer-input.correct {
+            border-color: var(--sage);
+            background: #f0faf4;
+            box-shadow: 0 0 0 4px rgba(74,124,89,0.1);
+        }
+
+        .answer-input.wrong {
+            border-color: var(--rose);
+            background: #fdf0ee;
+            box-shadow: 0 0 0 4px rgba(192,57,43,0.1);
+        }
+
+        .correction-msg {
+            font-size: 0.95rem;
+            font-weight: 600;
+            min-height: 1.4em;
+            color: var(--ink);
+            margin-left: 4px;
+        }
+
+        /* Boutons quiz */
+        .quiz-btns {
+            display: flex;
+            gap: 14px;
+        }
+
+        .btn-verify {
+            flex: 1;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--gold), #b8860b);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(201,168,76,0.3);
+        }
+
+        .btn-verify:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(201,168,76,0.4);
+        }
+
+        .btn-next {
+            flex: 1;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--sage), #357a52);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(74,124,89,0.3);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(74,124,89,0.4);
+        }
+
+        /* ── RÉSULTAT ── */
+        #result {
+            flex: 1;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            text-align: center;
+        }
+
+        .result-emoji { font-size: 5rem; animation: pop 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+
+        @keyframes pop {
+            from { transform: scale(0); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+
+        .result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--ink);
+            font-weight: 900;
+        }
+
+        .result-note {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--en);
+            line-height: 1;
+            text-shadow: 0 4px 20px rgba(26,95,168,0.25);
+        }
+
+        .result-detail {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        .result-bar-wrap {
+            width: 320px;
+            height: 10px;
+            background: var(--paper);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .result-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--en), var(--en2));
+            border-radius: 99px;
+            transition: width 1s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .btn-retry {
+            background: linear-gradient(135deg, var(--ink2), var(--ink));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 18px 48px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 30px rgba(26,26,46,0.25);
+        }
+
+        .btn-retry:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(26,26,46,0.35);
+        }
+
+        /* Médailles */
+        .medals { display: flex; gap: 16px; }
+
+        .medal {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            border: 2px solid transparent;
+        }
+
+        .medal.earned  { border-color: var(--en2); background: #e4eef8; }
+        .medal.unearned{ opacity: 0.2; filter: grayscale(1); }
+
+        /* RESPONSIVE */
+        @media (max-width: 820px) {
+            .app-shell { flex-direction: column; min-height: unset; }
+            .sidebar { width: 100%; padding: 20px 24px; gap: 16px; }
+            #setup, #quiz, #result { padding: 28px 24px; }
+            .verb-card { padding: 28px 24px; }
+            .verb-trad { font-size: 2.2rem; }
+            .cols-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="sidebar">
+        <div class="logo-block">
+            <span class="logo-icon">🇬🇧</span>
+            <div class="logo-title">Verbes<br>Irréguliers</div>
+            <div class="logo-sub">41 verbes · 3 formes</div>
+        </div>
+
+        <!-- Stats (visibles pendant quiz) -->
+        <div class="sidebar-stats" id="sidebarStats" style="display:none;">
+            <div class="stat-card">
+                <span class="stat-icon">⭐</span>
+                <div class="stat-info">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="sideScore">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📝</span>
+                <div class="stat-info">
+                    <div class="stat-label">Verbe</div>
+                    <div class="stat-value" id="sideQNum">1</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progression -->
+        <div class="sidebar-progress" id="sidebarProgress" style="display:none;">
+            <div class="prog-label">Progression</div>
+            <div class="prog-bar-bg">
+                <div class="prog-bar-fill" id="progressBar"></div>
+            </div>
+            <div class="prog-fraction" id="progFraction">0 / 0</div>
+        </div>
+
+        <!-- Conseil erreur -->
+        <div class="conseil-box" id="conseilBox">
+            <div class="conseil-titre" id="conseilTitre"></div>
+            <div class="conseil-texte" id="conseilTexte"></div>
+            <div class="conseil-exemple" id="conseilExemple"></div>
+        </div>
+
+        <!-- Info statique setup -->
+        <div id="sidebarInfo" style="margin-top: auto;">
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(26,95,168,0.2);border-radius:12px;padding:16px;color:rgba(255,255,255,0.4);font-size:0.78rem;line-height:1.7;">
+                🔀 Trois formes à maîtriser :<br>
+                <span style="color:rgba(77,143,212,0.8)">Base — Prétérit — Participe passé</span><br><br>
+                Ex : <span style="color:rgba(201,168,76,0.7)">go · went · gone</span><br>
+                ou  <span style="color:rgba(201,168,76,0.7)">write · wrote · written</span><br><br>
+                💡 Choisis les formes à tester et la plage de verbes.
+            </div>
+        </div>
+    </aside>
+
+    <!-- ══ PANNEAU PRINCIPAL ══ -->
+    <div class="main-panel">
+
+        <!-- SETUP -->
+        <div id="setup">
+            <div class="setup-header">
+                <h2>Choisis ton <span class="accent">entraînement</span></h2>
+                <p>Sélectionne la plage de verbes, les formes à tester, puis lance le quiz !</p>
+            </div>
+
+            <!-- Range de verbes -->
+            <div>
+                <div class="setup-section-title">1. Plage de verbes (1 à 41)</div>
+                <div class="range-row">
+                    <div class="range-group">
+                        <label>De</label>
+                        <input type="number" id="startRange" value="1" min="1" max="41">
+                    </div>
+                    <div style="color:#bdc3c7;font-size:1.2rem;font-weight:300;">→</div>
+                    <div class="range-group">
+                        <label>À</label>
+                        <input type="number" id="endRange" value="20" min="1" max="41">
+                    </div>
+                    <div style="color:#95a5a6;font-size:0.8rem;flex:1;min-width:160px;">
+                        Les verbes sont mélangés aléatoirement à chaque session.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonnes à tester -->
+            <div>
+                <div class="setup-section-title">2. Formes à tester</div>
+                <div class="cols-grid">
+                    <button class="col-btn selected" id="btnBV" onclick="toggleCol(this)">
+                        <span class="c-check">✓</span>
+                        <span class="c-name">Base verbale</span>
+                        <span class="c-ex">go, write, be…</span>
+                    </button>
+                    <button class="col-btn selected" id="btnPrete" onclick="toggleCol(this)">
+                        <span class="c-check">✓</span>
+                        <span class="c-name">Prétérit</span>
+                        <span class="c-ex">went, wrote, was…</span>
+                    </button>
+                    <button class="col-btn" id="btnPP" onclick="toggleCol(this)">
+                        <span class="c-check">✓</span>
+                        <span class="c-name">Participe passé</span>
+                        <span class="c-ex">gone, written, been…</span>
+                    </button>
+                </div>
+            </div>
+
+            <button class="btn-lancer" onclick="startApp()">
+                Lancer le quiz
+                <span class="arrow">→</span>
+            </button>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quiz" class="hidden">
+            <div class="quiz-top">
+                <div class="verb-badge">
+                    <span>🇬🇧</span>
+                    <span id="verbBadge">VERBE 1 / 20</span>
+                </div>
+            </div>
+
+            <div class="verb-card">
+                <div class="verb-question">Donne les formes demandées pour ce verbe</div>
+                <span class="verb-trad" id="verbTarget">—</span>
+                <div class="verb-cols-chips" id="verbChips"></div>
+            </div>
+
+            <div class="answer-zone" id="inputArea"></div>
+
+            <div class="quiz-btns">
+                <button id="btnVerify" class="btn-verify" onclick="verifyStep()">✓ Vérifier</button>
+                <button id="btnNext" class="btn-next hidden" onclick="nextQuestion()">Continuer →</button>
+            </div>
+        </div>
+
+        <!-- RÉSULTAT -->
+        <div id="result" class="hidden">
+            <div class="result-emoji" id="resultEmoji">🏆</div>
+            <div class="result-title">Quiz terminé !</div>
+            <div class="result-note" id="finalScore">—</div>
+            <div class="result-bar-wrap">
+                <div class="result-bar" id="resultBar" style="width:0%"></div>
+            </div>
+            <div class="result-detail" id="scoreDetail"></div>
+            <div class="medals" id="medalsRow"></div>
+            <button class="btn-retry" onclick="location.reload()">↺ Recommencer</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+/* ══════════════════════════════════
+   DONNÉES — 41 verbes irréguliers
+══════════════════════════════════ */
+const verbData = [
+    {bv:"be",         prete:"was, were", pp:"been",        trad:"être"},
+    {bv:"become",     prete:"became",    pp:"become",      trad:"devenir"},
+    {bv:"begin",      prete:"began",     pp:"begun",       trad:"commencer"},
+    {bv:"bring",      prete:"brought",   pp:"brought",     trad:"apporter"},
+    {bv:"buy",        prete:"bought",    pp:"bought",      trad:"acheter"},
+    {bv:"choose",     prete:"chose",     pp:"chosen",      trad:"choisir"},
+    {bv:"come",       prete:"came",      pp:"come",        trad:"venir"},
+    {bv:"do",         prete:"did",       pp:"done",        trad:"faire"},
+    {bv:"drink",      prete:"drank",     pp:"drunk",       trad:"boire"},
+    {bv:"eat",        prete:"ate",       pp:"eaten",       trad:"manger"},
+    {bv:"feel",       prete:"felt",      pp:"felt",        trad:"se sentir / ressentir"},
+    {bv:"find",       prete:"found",     pp:"found",       trad:"trouver"},
+    {bv:"fly",        prete:"flew",      pp:"flown",       trad:"voler"},
+    {bv:"forget",     prete:"forgot",    pp:"forgotten",   trad:"oublier"},
+    {bv:"get",        prete:"got",       pp:"got",         trad:"obtenir"},
+    {bv:"give",       prete:"gave",      pp:"given",       trad:"donner"},
+    {bv:"go",         prete:"went",      pp:"gone",        trad:"aller"},
+    {bv:"have",       prete:"had",       pp:"had",         trad:"avoir"},
+    {bv:"hear",       prete:"heard",     pp:"heard",       trad:"entendre"},
+    {bv:"know",       prete:"knew",      pp:"known",       trad:"savoir / connaître"},
+    {bv:"learn",      prete:"learnt",    pp:"learnt",      trad:"apprendre"},
+    {bv:"leave",      prete:"left",      pp:"left",        trad:"laisser / quitter"},
+    {bv:"make",       prete:"made",      pp:"made",        trad:"faire / fabriquer"},
+    {bv:"meet",       prete:"met",       pp:"met",         trad:"rencontrer"},
+    {bv:"read",       prete:"read",      pp:"read",        trad:"lire"},
+    {bv:"run",        prete:"ran",       pp:"run",         trad:"courir"},
+    {bv:"say",        prete:"said",      pp:"said",        trad:"dire"},
+    {bv:"see",        prete:"saw",       pp:"seen",        trad:"voir"},
+    {bv:"sing",       prete:"sang",      pp:"sung",        trad:"chanter"},
+    {bv:"sit",        prete:"sat",       pp:"sat",         trad:"s'asseoir"},
+    {bv:"sleep",      prete:"slept",     pp:"slept",       trad:"dormir"},
+    {bv:"speak",      prete:"spoke",     pp:"spoken",      trad:"parler"},
+    {bv:"stand",      prete:"stood",     pp:"stood",       trad:"se tenir debout"},
+    {bv:"swim",       prete:"swam",      pp:"swum",        trad:"nager"},
+    {bv:"take",       prete:"took",      pp:"taken",       trad:"prendre"},
+    {bv:"teach",      prete:"taught",    pp:"taught",      trad:"enseigner"},
+    {bv:"tell",       prete:"told",      pp:"told",        trad:"dire / raconter"},
+    {bv:"think",      prete:"thought",   pp:"thought",     trad:"penser"},
+    {bv:"understand", prete:"understood",pp:"understood",  trad:"comprendre"},
+    {bv:"win",        prete:"won",       pp:"won",         trad:"gagner"},
+    {bv:"write",      prete:"wrote",     pp:"written",     trad:"écrire"}
+];
+
+/* ══════════════════════════════════
+   ÉTAT
+══════════════════════════════════ */
+let sessionVerbs = [];
+let currentIndex  = 0;
+let score         = 0;
+let config        = {};
+
+/* ══════════════════════════════════
+   TOGGLE colonnes setup
+══════════════════════════════════ */
+function toggleCol(btn) {
+    btn.classList.toggle('selected');
+}
+
+/* ══════════════════════════════════
+   DÉMARRER
+══════════════════════════════════ */
+function startApp() {
+    const start = Math.max(0, parseInt(document.getElementById('startRange').value) - 1);
+    const end   = Math.min(41, parseInt(document.getElementById('endRange').value));
+
+    config = {
+        bv:    document.getElementById('btnBV').classList.contains('selected'),
+        prete: document.getElementById('btnPrete').classList.contains('selected'),
+        pp:    document.getElementById('btnPP').classList.contains('selected')
+    };
+
+    if (!config.bv && !config.prete && !config.pp) {
+        alert("Choisis au moins une forme à tester !");
+        return;
+    }
+    if (start >= end) {
+        alert("La plage de verbes est invalide (début doit être < fin).");
+        return;
+    }
+
+    sessionVerbs = verbData.slice(start, end).sort(() => Math.random() - 0.5);
+    currentIndex = 0;
+    score = 0;
+
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+    document.getElementById('sidebarStats').style.display = 'flex';
+    document.getElementById('sidebarProgress').style.display = 'block';
+    document.getElementById('sidebarInfo').style.display = 'none';
+
+    showQuestion();
+}
+
+/* ══════════════════════════════════
+   AFFICHER QUESTION
+══════════════════════════════════ */
+function showQuestion() {
+    const v = sessionVerbs[currentIndex];
+    const total = sessionVerbs.length;
+
+    // Sidebar
+    document.getElementById('sideScore').innerText = score;
+    document.getElementById('sideQNum').innerText  = `${currentIndex + 1}/${total}`;
+    document.getElementById('progressBar').style.width = `${(currentIndex / total) * 100}%`;
+    document.getElementById('progFraction').innerText  = `${currentIndex} / ${total}`;
+    document.getElementById('verbBadge').innerText     = `Verbe ${currentIndex + 1} / ${total}`;
+
+    // Cacher conseil
+    document.getElementById('conseilBox').classList.remove('visible');
+
+    // Mot cible
+    document.getElementById('verbTarget').innerText = v.trad;
+
+    // Chips des colonnes demandées
+    const chips = document.getElementById('verbChips');
+    chips.innerHTML = '';
+    if (config.bv)    chips.innerHTML += `<span class="cols-chip">🔤 Base verbale</span>`;
+    if (config.prete) chips.innerHTML += `<span class="cols-chip">⏪ Prétérit</span>`;
+    if (config.pp)    chips.innerHTML += `<span class="cols-chip">✅ Participe passé</span>`;
+
+    // Zone d'inputs
+    const area = document.getElementById('inputArea');
+    area.innerHTML = '';
+
+    if (config.bv) {
+        area.innerHTML += `
+            <div class="input-row">
+                <span class="input-label">🔤 Base verbale</span>
+                <input type="text" class="answer-input" id="ansBV" placeholder="Ex : go, be, write…" autocomplete="off" spellcheck="false">
+                <div class="correction-msg" id="ansBVCorr"></div>
+            </div>`;
+    }
+    if (config.prete) {
+        area.innerHTML += `
+            <div class="input-row">
+                <span class="input-label">⏪ Prétérit</span>
+                <input type="text" class="answer-input" id="ansPrete" placeholder="Ex : went, was/were…" autocomplete="off" spellcheck="false">
+                <div class="correction-msg" id="ansPreteCorr"></div>
+            </div>`;
+    }
+    if (config.pp) {
+        area.innerHTML += `
+            <div class="input-row">
+                <span class="input-label">✅ Participe passé</span>
+                <input type="text" class="answer-input" id="ansPP" placeholder="Ex : gone, been, written…" autocomplete="off" spellcheck="false">
+                <div class="correction-msg" id="ansPPCorr"></div>
+            </div>`;
+    }
+
+    // Boutons
+    document.getElementById('btnVerify').classList.remove('hidden');
+    document.getElementById('btnNext').classList.add('hidden');
+
+    // Focus sur le premier input
+    const firstInput = area.querySelector('input');
+    if (firstInput) setTimeout(() => firstInput.focus(), 50);
+
+    // Entrée clavier
+    area.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                if (!document.getElementById('btnVerify').classList.contains('hidden')) verifyStep();
+                else if (!document.getElementById('btnNext').classList.contains('hidden')) nextQuestion();
+            }
+        });
+    });
+}
+
+/* ══════════════════════════════════
+   VÉRIFIER
+══════════════════════════════════ */
+function verifyStep() {
+    const v = sessionVerbs[currentIndex];
+    let allCorrect = true;
+
+    function checkField(inputId, corrId, correctVal) {
+        const input = document.getElementById(inputId);
+        const corrEl = document.getElementById(corrId);
+        if (!input) return true;
+
+        const user   = input.value.trim().toLowerCase();
+        const valids = correctVal.toLowerCase().split(',').map(s => s.trim());
+
+        if (valids.includes(user)) {
+            input.classList.add('correct');
+            corrEl.innerHTML = `<span style="color:var(--sage)">✅ Parfait !</span>`;
+            return true;
+        } else {
+            input.classList.add('wrong');
+            corrEl.innerHTML = `<span style="color:var(--rose)">❌</span> <strong style="color:var(--sage)">${correctVal}</strong>`;
+            return false;
+        }
+    }
+
+    const bvOk    = config.bv    ? checkField('ansBV',    'ansBVCorr',    v.bv)    : true;
+    const preteOk = config.prete ? checkField('ansPrete', 'ansPreteCorr', v.prete) : true;
+    const ppOk    = config.pp    ? checkField('ansPP',    'ansPPCorr',    v.pp)    : true;
+
+    allCorrect = bvOk && preteOk && ppOk;
+
+    if (allCorrect) {
+        score++;
+        document.getElementById('sideScore').innerText = score;
+    } else {
+        // Afficher conseil
+        showConseil(v, bvOk, preteOk, ppOk);
+    }
+
+    document.getElementById('btnVerify').classList.add('hidden');
+    document.getElementById('btnNext').classList.remove('hidden');
+}
+
+/* ══════════════════════════════════
+   CONSEIL D'ERREUR
+══════════════════════════════════ */
+function showConseil(v, bvOk, preteOk, ppOk) {
+    let titre, texte, exemple;
+
+    if (!bvOk && config.bv) {
+        titre   = "⚠️ Base verbale incorrecte";
+        texte   = `La base verbale de "${v.trad}" est "${v.bv}". C'est la forme de l'infinitif, celle qu'on trouve dans le dictionnaire.`;
+        exemple = `${v.bv} · ${v.prete} · ${v.pp}`;
+    } else if (!preteOk && config.prete) {
+        // Détecter pattern courant
+        if (v.prete === v.pp) {
+            titre = "ℹ️ Prétérit = Participe passé";
+            texte = `Pour "${v.bv}", le prétérit et le participe passé sont identiques : "${v.prete}".`;
+        } else if (v.prete === v.bv) {
+            titre = "ℹ️ Verbe identique au prétérit";
+            texte = `Pour "${v.bv}", le prétérit s'écrit de la même façon : "${v.prete}". La prononciation peut changer.`;
+        } else {
+            titre = "⚠️ Prétérit incorrect";
+            texte = `Le prétérit de "${v.bv}" est "${v.prete}". Ce verbe irrégulier ne suit pas la règle du -ed.`;
+        }
+        exemple = `${v.bv} · ${v.prete} · ${v.pp}`;
+    } else if (!ppOk && config.pp) {
+        if (v.pp === v.bv) {
+            titre = "ℹ️ Participe passé = Base verbale";
+            texte = `Pour "${v.bv}", le participe passé est identique à la base : "${v.pp}".`;
+        } else {
+            titre = "⚠️ Participe passé incorrect";
+            texte = `Le participe passé de "${v.bv}" est "${v.pp}". Il se distingue du prétérit ("${v.prete}").`;
+        }
+        exemple = `${v.bv} · ${v.prete} · ${v.pp}`;
+    } else {
+        titre   = "ℹ️ Forme attendue";
+        texte   = `Pour "${v.trad}", les trois formes sont :`;
+        exemple = `${v.bv} · ${v.prete} · ${v.pp}`;
+    }
+
+    document.getElementById('conseilTitre').innerText  = titre;
+    document.getElementById('conseilTexte').innerText  = texte;
+    document.getElementById('conseilExemple').innerText = exemple ? "Ex : " + exemple : "";
+    document.getElementById('conseilBox').classList.add('visible');
+}
+
+/* ══════════════════════════════════
+   SUIVANT
+══════════════════════════════════ */
+function nextQuestion() {
+    currentIndex++;
+    document.getElementById('conseilBox').classList.remove('visible');
+    if (currentIndex < sessionVerbs.length) showQuestion();
+    else finish();
+}
+
+/* ══════════════════════════════════
+   FIN
+══════════════════════════════════ */
+function finish() {
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('result').classList.remove('hidden');
+    document.getElementById('sidebarStats').style.display = 'none';
+    document.getElementById('sidebarProgress').style.display = 'none';
+    document.getElementById('conseilBox').classList.remove('visible');
+
+    const total = sessionVerbs.length;
+    const pct   = score / total;
+    const note  = Math.round(pct * 20 * 10) / 10;
+
+    document.getElementById('finalScore').innerText   = note + "/20";
+    document.getElementById('scoreDetail').innerText  = `${score} verbe${score > 1 ? 's' : ''} parfait${score > 1 ? 's' : ''} sur ${total}`;
+
+    // Barre animée
+    setTimeout(() => {
+        document.getElementById('resultBar').style.width = (pct * 100) + "%";
+    }, 200);
+
+    // Emoji
+    const emoji = pct >= 0.9 ? "🏆" : pct >= 0.7 ? "🎯" : pct >= 0.5 ? "📚" : "💪";
+    document.getElementById('resultEmoji').innerText = emoji;
+
+    // Médailles
+    const medals = [
+        { emoji: "🥉", seuil: 0.5 },
+        { emoji: "🥈", seuil: 0.7 },
+        { emoji: "🥇", seuil: 0.9 },
+        { emoji: "🏆", seuil: 1.0 }
+    ];
+    document.getElementById('medalsRow').innerHTML = medals.map(m =>
+        `<div class="medal ${pct >= m.seuil ? 'earned' : 'unearned'}">${m.emoji}</div>`
+    ).join('');
+}
+</script>
+</body>
+</html>
