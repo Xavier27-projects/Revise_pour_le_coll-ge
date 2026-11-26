@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conjugaison Hero – Édition Bureau</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink:     #1a1a2e;
+            --ink2:    #2d3561;
+            --gold:    #c9a84c;
+            --gold2:   #f0d080;
+            --cream:   #faf8f2;
+            --paper:   #f2ede0;
+            --sage:    #4a7c59;
+            --sage2:   #6aab79;
+            --rose:    #c0392b;
+            --blue:    #2471a3;
+            --blue2:   #5dade2;
+            --border:  #d8cdb4;
+            --shadow:  rgba(26,26,46,0.12);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Fond décoratif */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(74,124,89,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(45,53,97,0.5) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Lignes décoratives */
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: repeating-linear-gradient(
+                0deg, transparent, transparent 39px, rgba(201,168,76,0.04) 39px, rgba(201,168,76,0.04) 40px
+            );
+            pointer-events: none;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ═══════════════════ LAYOUT PRINCIPAL ═══════════════════ */
+        .app-shell {
+            position: relative;
+            width: min(1100px, 96vw);
+            min-height: min(700px, 95vh);
+            background: var(--cream);
+            border-radius: 24px;
+            box-shadow: 0 40px 120px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.2);
+            display: flex;
+            overflow: hidden;
+            animation: shellIn 0.6s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @keyframes shellIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ═══════════════════ PANNEAU GAUCHE (sidebar) ═══════════════════ */
+        .sidebar {
+            width: 300px;
+            flex-shrink: 0;
+            background: var(--ink);
+            padding: 40px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: -100px; left: -100px;
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .logo-block { position: relative; z-index: 1; }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            display: block;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 12px rgba(201,168,76,0.4));
+        }
+
+        .logo-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--gold);
+            line-height: 1.1;
+            font-weight: 900;
+        }
+
+        .logo-sub {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.78rem;
+            margin-top: 6px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        /* Stats sidebar */
+        .sidebar-stats {
+            position: relative; z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(201,168,76,0.15);
+            border-radius: 12px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stat-icon { font-size: 1.5rem; }
+
+        .stat-info { flex: 1; }
+        .stat-label { color: rgba(255,255,255,0.4); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; }
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        /* Barre de progression sidebar */
+        .sidebar-progress {
+            position: relative; z-index: 1;
+        }
+
+        .prog-label {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+
+        .prog-bar-bg {
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .prog-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold2));
+            border-radius: 99px;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .prog-fraction {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.75rem;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        /* Conseil box sidebar */
+        .conseil-box {
+            position: relative; z-index: 1;
+            background: rgba(36,113,163,0.15);
+            border: 1px solid rgba(93,173,226,0.25);
+            border-radius: 12px;
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            animation: fadeUp 0.4s ease both;
+        }
+
+        .conseil-box.visible { display: flex; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .conseil-titre {
+            color: var(--blue2);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .conseil-texte {
+            color: rgba(255,255,255,0.75);
+            font-size: 0.82rem;
+            line-height: 1.55;
+        }
+
+        .conseil-exemple {
+            color: var(--blue2);
+            font-size: 0.78rem;
+            font-style: italic;
+            padding-top: 4px;
+            border-top: 1px solid rgba(93,173,226,0.15);
+            line-height: 1.5;
+        }
+
+        /* ═══════════════════ PANNEAU DROIT (main) ═══════════════════ */
+        .main-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ── SETUP ── */
+        #setup {
+            flex: 1;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            overflow-y: auto;
+        }
+
+        .setup-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--ink);
+            font-weight: 900;
+        }
+
+        .setup-header p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .setup-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--ink2);
+            opacity: 0.6;
+            margin-bottom: 12px;
+        }
+
+        /* Grille des temps */
+        .temps-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .temps-btn {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .temps-btn:hover {
+            border-color: var(--gold);
+            background: #fffdf4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(201,168,76,0.15);
+        }
+
+        .temps-btn.selected {
+            border-color: var(--gold);
+            background: linear-gradient(135deg, #fffdf4, #fef9e7);
+            box-shadow: 0 4px 16px rgba(201,168,76,0.2);
+        }
+
+        .temps-btn .t-name {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--ink);
+            display: block;
+        }
+
+        .temps-btn .t-ex {
+            font-size: 0.73rem;
+            color: #95a5a6;
+            display: block;
+            margin-top: 3px;
+            font-weight: 300;
+        }
+
+        /* Nombre de questions */
+        .nb-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nb-input-wrap {
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            width: 180px;
+        }
+
+        .nb-btn {
+            width: 44px; height: 48px;
+            background: var(--paper);
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--ink2);
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.15s;
+        }
+
+        .nb-btn:hover { background: var(--border); }
+
+        input[type="number"] {
+            flex: 1;
+            border: none;
+            outline: none;
+            text-align: center;
+            font-size: 1.2rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--ink);
+            background: transparent;
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+        .nb-hint {
+            color: #95a5a6;
+            font-size: 0.8rem;
+        }
+
+        /* Bouton lancer */
+        .btn-lancer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--ink2), var(--ink));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 20px 40px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 30px rgba(26,26,46,0.25);
+            margin-top: auto;
+        }
+
+        .btn-lancer:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(26,26,46,0.35);
+            background: linear-gradient(135deg, #3a4480, var(--ink2));
+        }
+
+        .btn-lancer .arrow { font-size: 1.2rem; transition: transform 0.2s; }
+        .btn-lancer:hover .arrow { transform: translateX(4px); }
+
+        /* ── QUIZ ── */
+        #quiz {
+            flex: 1;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .quiz-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .temps-badge-big {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--ink);
+            color: var(--gold);
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .verb-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px 60px;
+            text-align: center;
+            box-shadow: 0 4px 30px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .verb-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), var(--gold2), var(--sage2));
+        }
+
+        .verb-question {
+            color: #95a5a6;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .verb-infinitif {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--ink);
+            display: block;
+            margin-bottom: 12px;
+            line-height: 1;
+        }
+
+        .verb-personne {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--sage), var(--sage2));
+            color: white;
+            padding: 8px 24px;
+            border-radius: 99px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Zone de réponse */
+        .answer-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 20px 28px;
+            border: 3px solid var(--border);
+            border-radius: 14px;
+            font-size: 1.3rem;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--ink);
+            text-align: center;
+            outline: none;
+            transition: all 0.2s ease;
+            background: white;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .answer-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(201,168,76,0.12), 0 2px 10px var(--shadow);
+        }
+
+        .answer-input.correct {
+            border-color: var(--sage);
+            background: #f0faf4;
+            box-shadow: 0 0 0 4px rgba(74,124,89,0.1);
+        }
+
+        .answer-input.wrong {
+            border-color: var(--rose);
+            background: #fdf0ee;
+            box-shadow: 0 0 0 4px rgba(192,57,43,0.1);
+        }
+
+        .correction-msg {
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 600;
+            min-height: 1.5em;
+            color: var(--ink);
+        }
+
+        /* Boutons quiz */
+        .quiz-btns {
+            display: flex;
+            gap: 14px;
+        }
+
+        .btn-verify {
+            flex: 1;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--gold), #b8860b);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(201,168,76,0.3);
+        }
+
+        .btn-verify:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(201,168,76,0.4);
+        }
+
+        .btn-next {
+            flex: 1;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--sage), #357a52);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(74,124,89,0.3);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(74,124,89,0.4);
+        }
+
+        /* ── RÉSULTAT ── */
+        #result {
+            flex: 1;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            text-align: center;
+        }
+
+        .result-emoji { font-size: 5rem; animation: pop 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+
+        @keyframes pop {
+            from { transform: scale(0); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+
+        .result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--ink);
+            font-weight: 900;
+        }
+
+        .result-note {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--gold);
+            line-height: 1;
+            text-shadow: 0 4px 20px rgba(201,168,76,0.3);
+        }
+
+        .result-detail {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        .result-bar-wrap {
+            width: 320px;
+            height: 10px;
+            background: var(--paper);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .result-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--sage2));
+            border-radius: 99px;
+            transition: width 1s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .btn-retry {
+            background: linear-gradient(135deg, var(--ink2), var(--ink));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 18px 48px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 30px rgba(26,26,46,0.25);
+        }
+
+        .btn-retry:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(26,26,46,0.35);
+        }
+
+        /* Médailles résultat */
+        .medals {
+            display: flex;
+            gap: 16px;
+        }
+
+        .medal {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            border: 2px solid transparent;
+        }
+
+        .medal.earned { border-color: var(--gold); background: #fefde8; }
+        .medal.unearned { opacity: 0.2; filter: grayscale(1); }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="sidebar">
+        <div class="logo-block">
+            <span class="logo-icon">✍️</span>
+            <div class="logo-title">Conjugaison<br>Hero</div>
+            <div class="logo-sub">24 verbes · 8 temps de l'indicatif</div>
+        </div>
+
+        <!-- Stats (visibles pendant le quiz) -->
+        <div class="sidebar-stats" id="sidebarStats" style="display:none;">
+            <div class="stat-card">
+                <span class="stat-icon">⭐</span>
+                <div class="stat-info">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="sideScore">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📝</span>
+                <div class="stat-info">
+                    <div class="stat-label">Question</div>
+                    <div class="stat-value" id="sideQNum">1</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progression -->
+        <div class="sidebar-progress" id="sidebarProgress" style="display:none;">
+            <div class="prog-label">Progression</div>
+            <div class="prog-bar-bg">
+                <div class="prog-bar-fill" id="progressBar"></div>
+            </div>
+            <div class="prog-fraction" id="progFraction">0 / 0</div>
+        </div>
+
+        <!-- Conseil d'erreur -->
+        <div class="conseil-box" id="regleBox">
+            <div class="conseil-titre" id="regleTitre"></div>
+            <div class="conseil-texte" id="regleTexte"></div>
+            <div class="conseil-exemple" id="regleExemple"></div>
+        </div>
+
+        <!-- Info statique en setup -->
+        <div id="sidebarInfo" style="margin-top: auto;">
+            <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,0.12); border-radius: 12px; padding: 16px; color: rgba(255,255,255,0.4); font-size: 0.78rem; line-height: 1.7;">
+                ✏️ Écris toujours <strong style="color:rgba(255,255,255,0.65)">le sujet + le verbe</strong> :<br>
+                <span style="color:rgba(201,168,76,0.7)">je suis · tu as · il fait<br>j'ai été · nous allons…</span><br><br>
+                💡 Les conseils ciblent <strong style="color:rgba(255,255,255,0.6)">ton erreur précise</strong> : auxiliaire, terminaison, accent, radical…
+            </div>
+        </div>
+    </aside>
+
+    <!-- ══ PANNEAU PRINCIPAL ══ -->
+    <div class="main-panel">
+
+        <!-- SETUP -->
+        <div id="setup">
+            <div class="setup-header">
+                <h2>Choisis ton entraînement</h2>
+                <p>Sélectionne un temps et le nombre de questions, puis lance-toi !</p>
+            </div>
+
+            <div>
+                <div class="setup-section-title">1. Temps à travailler</div>
+                <div class="temps-grid">
+                    <button class="temps-btn selected" data-temps="présent">
+                        <span class="t-name">Présent</span>
+                        <span class="t-ex">je suis, tu as…</span>
+                    </button>
+                    <button class="temps-btn" data-temps="imparfait">
+                        <span class="t-name">Imparfait</span>
+                        <span class="t-ex">j'étais, tu avais…</span>
+                    </button>
+                    <button class="temps-btn" data-temps="futur">
+                        <span class="t-name">Futur simple</span>
+                        <span class="t-ex">je serai, tu auras…</span>
+                    </button>
+                    <button class="temps-btn" data-temps="passé simple">
+                        <span class="t-name">Passé simple</span>
+                        <span class="t-ex">je fus, il eut…</span>
+                    </button>
+                    <button class="temps-btn" data-temps="passé composé">
+                        <span class="t-name">Passé composé</span>
+                        <span class="t-ex">j'ai été…</span>
+                    </button>
+                    <button class="temps-btn" data-temps="plus-que-parfait">
+                        <span class="t-name">Plus-que-parfait</span>
+                        <span class="t-ex">j'avais été…</span>
+                    </button>
+                    <button class="temps-btn" data-temps="futur antérieur">
+                        <span class="t-name">Futur antérieur</span>
+                        <span class="t-ex">j'aurai été…</span>
+                    </button>
+                    <button class="temps-btn" data-temps="passé antérieur">
+                        <span class="t-name">Passé antérieur</span>
+                        <span class="t-ex">j'eus été…</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="setup-section-title">2. Nombre de questions</div>
+                <div class="nb-row">
+                    <div class="nb-input-wrap">
+                        <button class="nb-btn" onclick="changeNb(-5)">−</button>
+                        <input type="number" id="nbQuestions" value="10" min="1" max="144">
+                        <button class="nb-btn" onclick="changeNb(+5)">+</button>
+                    </div>
+                    <span class="nb-hint">Max : 144 (24 verbes × 6 sujets, sans doublon)</span>
+                </div>
+            </div>
+
+            <button class="btn-lancer" onclick="startApp()">
+                Lancer l'entraînement
+                <span class="arrow">→</span>
+            </button>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quiz" class="hidden">
+            <div class="quiz-top">
+                <div class="temps-badge-big">
+                    <span>📖</span>
+                    <span id="tempsBadge">TEMPS</span>
+                </div>
+            </div>
+
+            <div class="verb-card">
+                <div class="verb-question">Conjugue ce verbe et écris la réponse complète</div>
+                <span class="verb-infinitif" id="verbTarget">VERBE</span>
+                <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;">
+                    <span class="verb-personne" id="persTarget">Personne</span>
+                    <span style="color:#bdc3c7;font-size:0.85rem;font-style:italic;">→ sujet + verbe conjugué</span>
+                </div>
+            </div>
+
+            <div class="answer-zone">
+                <input type="text" class="answer-input" id="ansVerb"
+                    placeholder="Ex : je suis, nous allons, j'ai été…"
+                    autocomplete="off" spellcheck="false">
+                <div class="correction-msg" id="corrVerb"></div>
+            </div>
+
+            <div class="quiz-btns">
+                <button id="btnVerify" class="btn-verify" onclick="verifyStep()">✓ Vérifier</button>
+                <button id="btnNext" class="btn-next hidden" onclick="nextQuestion()">Continuer →</button>
+            </div>
+        </div>
+
+        <!-- RÉSULTAT -->
+        <div id="result" class="hidden">
+            <div class="result-emoji" id="resultEmoji">🏆</div>
+            <div class="result-title">Entraînement terminé !</div>
+            <div class="result-note" id="finalScore">—</div>
+            <div class="result-bar-wrap">
+                <div class="result-bar" id="resultBar" style="width:0%"></div>
+            </div>
+            <div class="result-detail" id="scoreDetail"></div>
+            <div class="medals" id="medalsRow"></div>
+            <button class="btn-retry" onclick="location.reload()">↺ Recommencer</button>
+        </div>
+
+    </div><!-- /main-panel -->
+</div><!-- /app-shell -->
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   DONNÉES : RÈGLES GRAMMATICALES
+══════════════════════════════════════════════════════════════ */
+const regles = {
+    "double_consonne": { titre:"⚠️ Doublement de consonne", texte:"Les verbes en -eler et -eter doublent leur consonne finale devant un e muet (je, tu, il, ils). Mais nous et vous gardent une seule consonne.", exemple:"j'appelle / nous appelons — je jette / nous jetons" },
+    "accent_grave":    { titre:"⚠️ Accent grave (è)", texte:"Les verbes en e+consonne+er (acheter, peser, mener…) prennent un accent grave sur le e devant une syllabe muette : je, tu, il, ils. Nous et vous gardent l'infinitif.", exemple:"j'achète / nous achetons — il pèse / vous pesez" },
+    "cedille":         { titre:"⚠️ Cédille (ç)", texte:"Les verbes en -cer prennent une cédille devant a et o pour conserver le son [s]. Au présent : nous lançons. À l'imparfait : je lançais, tu lançais, il lançait, ils lançaient.", exemple:"nous lançons — je lançais — il lançait" },
+    "ge_go":           { titre:"⚠️ Verbes en -ger", texte:"Les verbes en -ger conservent le e après le g devant a et o pour garder le son [ʒ].", exemple:"nous mangeons — je mangeais — il mangeait" },
+    "etre_auxiliaire": { titre:"ℹ️ Auxiliaire ÊTRE", texte:"Ce verbe se conjugue avec l'auxiliaire ÊTRE aux temps composés. Le participe passé s'accorde en genre et en nombre avec le sujet.", exemple:"il est allé / elle est allée / ils sont allés / elles sont allées" },
+    "avoir_auxiliaire":{ titre:"ℹ️ Auxiliaire AVOIR", texte:"Ce verbe se conjugue avec l'auxiliaire AVOIR aux temps composés. Le participe passé est invariable (sauf accord avec le COD placé avant).", exemple:"il a fait / elle a fait / ils ont fait" },
+    "futur_irregulier":{ titre:"ℹ️ Futur irrégulier", texte:"Certains verbes ont un radical de futur irrégulier qu'il faut mémoriser. Il ne se construit pas sur l'infinitif.", exemple:"être → je serai | avoir → j'aurai | faire → je ferai | aller → j'irai | voir → je verrai | venir → je viendrai | pouvoir → je pourrai | savoir → je saurai | vouloir → je voudrai | tenir → je tiendrai | devoir → je devrai" },
+    "passe_simple_1er":{ titre:"ℹ️ Passé simple – 1er groupe", texte:"Les verbes du 1er groupe (-er) forment leur passé simple en -ai, -as, -a, -âmes, -âtes, -èrent.", exemple:"je donnai, tu donnas, il donna, nous donnâmes, vous donnâtes, ils donnèrent" },
+    "passe_simple_irreg":{ titre:"ℹ️ Passé simple irrégulier", texte:"Les verbes irréguliers ont des radicaux de passé simple très variables. Attention aux accents circonflexes aux 1ère et 2ème personnes du pluriel.", exemple:"être : je fus, nous fûmes | avoir : j'eus, nous eûmes | faire : je fis | venir : je vins, nous vînmes" },
+    "ouvrir_offrir":   { titre:"⚠️ Verbes en -vrir / -frir", texte:"Ouvrir, offrir, souffrir, couvrir se conjuguent comme des verbes du 1er groupe au présent (pas de -s, -s, -t mais -e, -es, -e).", exemple:"j'ouvre, tu ouvres, il ouvre (et non : j'ouvris)" },
+    "connaitre":       { titre:"⚠️ Accent circonflexe sur î", texte:"Les verbes en -aître (connaître, naître, paraître) prennent un accent circonflexe sur le i devant t.", exemple:"il connaît, il naît, il paraît" },
+    "prendre":         { titre:"⚠️ Famille de PRENDRE", texte:"Les verbes de la famille de prendre (apprendre, comprendre, surprendre) ont un double d au pluriel du présent et perdent le d au singulier.", exemple:"je prends, tu prends, il prend — mais : nous prenons, ils prennent" }
+};
+
+/* ══════════════════════════════════════════════════════════════
+   24 VERBES × 8 TEMPS
+══════════════════════════════════════════════════════════════ */
+const verbes = [
+    { inf:"être",      regles_erreur:{ default:"passe_simple_irreg", "passé composé":null, "plus-que-parfait":null, "futur antérieur":null, "passé antérieur":null, futur:"futur_irregulier" },
+      présent:["suis","es","est","sommes","êtes","sont"], imparfait:["étais","étais","était","étions","étiez","étaient"], futur:["serai","seras","sera","serons","serez","seront"], "passé simple":["fus","fus","fut","fûmes","fûtes","furent"], "passé composé":["ai été","as été","a été","avons été","avez été","ont été"], "plus-que-parfait":["avais été","avais été","avait été","avions été","aviez été","avaient été"], "futur antérieur":["aurai été","auras été","aura été","aurons été","aurez été","auront été"], "passé antérieur":["eus été","eus été","eut été","eûmes été","eûtes été","eurent été"] },
+    { inf:"avoir",     regles_erreur:{ default:"passe_simple_irreg", futur:"futur_irregulier" },
+      présent:["ai","as","a","avons","avez","ont"], imparfait:["avais","avais","avait","avions","aviez","avaient"], futur:["aurai","auras","aura","aurons","aurez","auront"], "passé simple":["eus","eus","eut","eûmes","eûtes","eurent"], "passé composé":["ai eu","as eu","a eu","avons eu","avez eu","ont eu"], "plus-que-parfait":["avais eu","avais eu","avait eu","avions eu","aviez eu","avaient eu"], "futur antérieur":["aurai eu","auras eu","aura eu","aurons eu","aurez eu","auront eu"], "passé antérieur":["eus eu","eus eu","eut eu","eûmes eu","eûtes eu","eurent eu"] },
+    { inf:"donner",    regles_erreur:{ "passé simple":"passe_simple_1er" },
+      présent:["donne","donnes","donne","donnons","donnez","donnent"], imparfait:["donnais","donnais","donnait","donnions","donniez","donnaient"], futur:["donnerai","donneras","donnera","donnerons","donnerez","donneront"], "passé simple":["donnai","donnas","donna","donnâmes","donnâtes","donnèrent"], "passé composé":["ai donné","as donné","a donné","avons donné","avez donné","ont donné"], "plus-que-parfait":["avais donné","avais donné","avait donné","avions donné","aviez donné","avaient donné"], "futur antérieur":["aurai donné","auras donné","aura donné","aurons donné","aurez donné","auront donné"], "passé antérieur":["eus donné","eus donné","eut donné","eûmes donné","eûtes donné","eurent donné"] },
+    { inf:"appeler",   regles_erreur:{ default:"double_consonne" },
+      présent:["appelle","appelles","appelle","appelons","appelez","appellent"], imparfait:["appelais","appelais","appelait","appelions","appeliez","appelaient"], futur:["appellerai","appelleras","appellera","appellerons","appellerez","appelleront"], "passé simple":["appelai","appelas","appela","appelâmes","appelâtes","appelèrent"], "passé composé":["ai appelé","as appelé","a appelé","avons appelé","avez appelé","ont appelé"], "plus-que-parfait":["avais appelé","avais appelé","avait appelé","avions appelé","aviez appelé","avaient appelé"], "futur antérieur":["aurai appelé","auras appelé","aura appelé","aurons appelé","aurez appelé","auront appelé"], "passé antérieur":["eus appelé","eus appelé","eut appelé","eûmes appelé","eûtes appelé","eurent appelé"] },
+    { inf:"jeter",     regles_erreur:{ default:"double_consonne" },
+      présent:["jette","jettes","jette","jetons","jetez","jettent"], imparfait:["jetais","jetais","jetait","jetions","jetiez","jetaient"], futur:["jetterai","jetteras","jettera","jetterons","jetterez","jetteront"], "passé simple":["jetai","jetas","jeta","jetâmes","jetâtes","jetèrent"], "passé composé":["ai jeté","as jeté","a jeté","avons jeté","avez jeté","ont jeté"], "plus-que-parfait":["avais jeté","avais jeté","avait jeté","avions jeté","aviez jeté","avaient jeté"], "futur antérieur":["aurai jeté","auras jeté","aura jeté","aurons jeté","aurez jeté","auront jeté"], "passé antérieur":["eus jeté","eus jeté","eut jeté","eûmes jeté","eûtes jeté","eurent jeté"] },
+    { inf:"acheter",   regles_erreur:{ default:"accent_grave" },
+      présent:["achète","achètes","achète","achetons","achetez","achètent"], imparfait:["achetais","achetais","achetait","achetions","achetiez","achetaient"], futur:["achèterai","achèteras","achètera","achèterons","achèterez","achèteront"], "passé simple":["achetai","achetas","acheta","achetâmes","achetâtes","achetèrent"], "passé composé":["ai acheté","as acheté","a acheté","avons acheté","avez acheté","ont acheté"], "plus-que-parfait":["avais acheté","avais acheté","avait acheté","avions acheté","aviez acheté","avaient acheté"], "futur antérieur":["aurai acheté","auras acheté","aura acheté","aurons acheté","aurez acheté","auront acheté"], "passé antérieur":["eus acheté","eus acheté","eut acheté","eûmes acheté","eûtes acheté","eurent acheté"] },
+    { inf:"lancer",    regles_erreur:{ default:"cedille" },
+      présent:["lance","lances","lance","lançons","lancez","lancent"], imparfait:["lançais","lançais","lançait","lancions","lanciez","lançaient"], futur:["lancerai","lanceras","lancera","lancerons","lancerez","lanceront"], "passé simple":["lançai","lanças","lança","lançâmes","lançâtes","lancèrent"], "passé composé":["ai lancé","as lancé","a lancé","avons lancé","avez lancé","ont lancé"], "plus-que-parfait":["avais lancé","avais lancé","avait lancé","avions lancé","aviez lancé","avaient lancé"], "futur antérieur":["aurai lancé","auras lancé","aura lancé","aurons lancé","aurez lancé","auront lancé"], "passé antérieur":["eus lancé","eus lancé","eut lancé","eûmes lancé","eûtes lancé","eurent lancé"] },
+    { inf:"manger",    regles_erreur:{ default:"ge_go" },
+      présent:["mange","manges","mange","mangeons","mangez","mangent"], imparfait:["mangeais","mangeais","mangeait","mangions","mangiez","mangeaient"], futur:["mangerai","mangeras","mangera","mangerons","mangerez","mangeront"], "passé simple":["mangeai","mangeas","mangea","mangeâmes","mangeâtes","mangèrent"], "passé composé":["ai mangé","as mangé","a mangé","avons mangé","avez mangé","ont mangé"], "plus-que-parfait":["avais mangé","avais mangé","avait mangé","avions mangé","aviez mangé","avaient mangé"], "futur antérieur":["aurai mangé","auras mangé","aura mangé","aurons mangé","aurez mangé","auront mangé"], "passé antérieur":["eus mangé","eus mangé","eut mangé","eûmes mangé","eûtes mangé","eurent mangé"] },
+    { inf:"aller",     regles_erreur:{ default:"etre_auxiliaire", futur:"futur_irregulier", "passé simple":"passe_simple_1er" },
+      présent:["vais","vas","va","allons","allez","vont"], imparfait:["allais","allais","allait","allions","alliez","allaient"], futur:["irai","iras","ira","irons","irez","iront"], "passé simple":["allai","allas","alla","allâmes","allâtes","allèrent"], "passé composé":["suis allé","es allé","est allé","sommes allés","êtes allés","sont allés"], "plus-que-parfait":["étais allé","étais allé","était allé","étions allés","étiez allés","étaient allés"], "futur antérieur":["serai allé","seras allé","sera allé","serons allés","serez allés","seront allés"], "passé antérieur":["fus allé","fus allé","fut allé","fûmes allés","fûtes allés","furent allés"] },
+    { inf:"faire",     regles_erreur:{ default:"avoir_auxiliaire", futur:"futur_irregulier", "passé simple":"passe_simple_irreg" },
+      présent:["fais","fais","fait","faisons","faites","font"], imparfait:["faisais","faisais","faisait","faisions","faisiez","faisaient"], futur:["ferai","feras","fera","ferons","ferez","feront"], "passé simple":["fis","fis","fit","fîmes","fîtes","firent"], "passé composé":["ai fait","as fait","a fait","avons fait","avez fait","ont fait"], "plus-que-parfait":["avais fait","avais fait","avait fait","avions fait","aviez fait","avaient fait"], "futur antérieur":["aurai fait","auras fait","aura fait","aurons fait","aurez fait","auront fait"], "passé antérieur":["eus fait","eus fait","eut fait","eûmes fait","eûtes fait","eurent fait"] },
+    { inf:"dire",      regles_erreur:{ default:"avoir_auxiliaire", "passé simple":"passe_simple_irreg" },
+      présent:["dis","dis","dit","disons","dites","disent"], imparfait:["disais","disais","disait","disions","disiez","disaient"], futur:["dirai","diras","dira","dirons","direz","diront"], "passé simple":["dis","dis","dit","dîmes","dîtes","dirent"], "passé composé":["ai dit","as dit","a dit","avons dit","avez dit","ont dit"], "plus-que-parfait":["avais dit","avais dit","avait dit","avions dit","aviez dit","avaient dit"], "futur antérieur":["aurai dit","auras dit","aura dit","aurons dit","aurez dit","auront dit"], "passé antérieur":["eus dit","eus dit","eut dit","eûmes dit","eûtes dit","eurent dit"] },
+    { inf:"pouvoir",   regles_erreur:{ default:"avoir_auxiliaire", futur:"futur_irregulier", "passé simple":"passe_simple_irreg" },
+      présent:["peux","peux","peut","pouvons","pouvez","peuvent"], imparfait:["pouvais","pouvais","pouvait","pouvions","pouviez","pouvaient"], futur:["pourrai","pourras","pourra","pourrons","pourrez","pourront"], "passé simple":["pus","pus","put","pûmes","pûtes","purent"], "passé composé":["ai pu","as pu","a pu","avons pu","avez pu","ont pu"], "plus-que-parfait":["avais pu","avais pu","avait pu","avions pu","aviez pu","avaient pu"], "futur antérieur":["aurai pu","auras pu","aura pu","aurons pu","aurez pu","auront pu"], "passé antérieur":["eus pu","eus pu","eut pu","eûmes pu","eûtes pu","eurent pu"] },
+    { inf:"vouloir",   regles_erreur:{ default:"avoir_auxiliaire", futur:"futur_irregulier", "passé simple":"passe_simple_irreg" },
+      présent:["veux","veux","veut","voulons","voulez","veulent"], imparfait:["voulais","voulais","voulait","voulions","vouliez","voulaient"], futur:["voudrai","voudras","voudra","voudrons","voudrez","voudront"], "passé simple":["voulus","voulus","voulut","voulûmes","voulûtes","voulurent"], "passé composé":["ai voulu","as voulu","a voulu","avons voulu","avez voulu","ont voulu"], "plus-que-parfait":["avais voulu","avais voulu","avait voulu","avions voulu","aviez voulu","avaient voulu"], "futur antérieur":["aurai voulu","auras voulu","aura voulu","aurons voulu","aurez voulu","auront voulu"], "passé antérieur":["eus voulu","eus voulu","eut voulu","eûmes voulu","eûtes voulu","eurent voulu"] },
+    { inf:"voir",      regles_erreur:{ default:"avoir_auxiliaire", futur:"futur_irregulier", "passé simple":"passe_simple_irreg" },
+      présent:["vois","vois","voit","voyons","voyez","voient"], imparfait:["voyais","voyais","voyait","voyions","voyiez","voyaient"], futur:["verrai","verras","verra","verrons","verrez","verront"], "passé simple":["vis","vis","vit","vîmes","vîtes","virent"], "passé composé":["ai vu","as vu","a vu","avons vu","avez vu","ont vu"], "plus-que-parfait":["avais vu","avais vu","avait vu","avions vu","aviez vu","avaient vu"], "futur antérieur":["aurai vu","auras vu","aura vu","aurons vu","aurez vu","auront vu"], "passé antérieur":["eus vu","eus vu","eut vu","eûmes vu","eûtes vu","eurent vu"] },
+    { inf:"savoir",    regles_erreur:{ default:"avoir_auxiliaire", futur:"futur_irregulier", "passé simple":"passe_simple_irreg" },
+      présent:["sais","sais","sait","savons","savez","savent"], imparfait:["savais","savais","savait","savions","saviez","savaient"], futur:["saurai","sauras","saura","saurons","saurez","sauront"], "passé simple":["sus","sus","sut","sûmes","sûtes","surent"], "passé composé":["ai su","as su","a su","avons su","avez su","ont su"], "plus-que-parfait":["avais su","avais su","avait su","avions su","aviez su","avaient su"], "futur antérieur":["aurai su","auras su","aura su","aurons su","aurez su","auront su"], "passé antérieur":["eus su","eus su","eut su","eûmes su","eûtes su","eurent su"] },
+    { inf:"venir",     regles_erreur:{ default:"etre_auxiliaire", futur:"futur_irregulier", "passé simple":"passe_simple_irreg" },
+      présent:["viens","viens","vient","venons","venez","viennent"], imparfait:["venais","venais","venait","venions","veniez","venaient"], futur:["viendrai","viendras","viendra","viendrons","viendrez","viendront"], "passé simple":["vins","vins","vint","vînmes","vîntes","vinrent"], "passé composé":["suis venu","es venu","est venu","sommes venus","êtes venus","sont venus"], "plus-que-parfait":["étais venu","étais venu","était venu","étions venus","étiez venus","étaient venus"], "futur antérieur":["serai venu","seras venu","sera venu","serons venus","serez venus","seront venus"], "passé antérieur":["fus venu","fus venu","fut venu","fûmes venus","fûtes venus","furent venus"] },
+    { inf:"prendre",   regles_erreur:{ default:"prendre", "passé simple":"passe_simple_irreg" },
+      présent:["prends","prends","prend","prenons","prenez","prennent"], imparfait:["prenais","prenais","prenait","prenions","preniez","prenaient"], futur:["prendrai","prendras","prendra","prendrons","prendrez","prendront"], "passé simple":["pris","pris","prit","prîmes","prîtes","prirent"], "passé composé":["ai pris","as pris","a pris","avons pris","avez pris","ont pris"], "plus-que-parfait":["avais pris","avais pris","avait pris","avions pris","aviez pris","avaient pris"], "futur antérieur":["aurai pris","auras pris","aura pris","aurons pris","aurez pris","auront pris"], "passé antérieur":["eus pris","eus pris","eut pris","eûmes pris","eûtes pris","eurent pris"] },
+    { inf:"mettre",    regles_erreur:{ default:"avoir_auxiliaire", "passé simple":"passe_simple_irreg" },
+      présent:["mets","mets","met","mettons","mettez","mettent"], imparfait:["mettais","mettais","mettait","mettions","mettiez","mettaient"], futur:["mettrai","mettras","mettra","mettrons","mettrez","mettront"], "passé simple":["mis","mis","mit","mîmes","mîtes","mirent"], "passé composé":["ai mis","as mis","a mis","avons mis","avez mis","ont mis"], "plus-que-parfait":["avais mis","avais mis","avait mis","avions mis","aviez mis","avaient mis"], "futur antérieur":["aurai mis","auras mis","aura mis","aurons mis","aurez mis","auront mis"], "passé antérieur":["eus mis","eus mis","eut mis","eûmes mis","eûtes mis","eurent mis"] },
+    { inf:"tenir",     regles_erreur:{ default:"avoir_auxiliaire", futur:"futur_irregulier", "passé simple":"passe_simple_irreg" },
+      présent:["tiens","tiens","tient","tenons","tenez","tiennent"], imparfait:["tenais","tenais","tenait","tenions","teniez","tenaient"], futur:["tiendrai","tiendras","tiendra","tiendrons","tiendrez","tiendront"], "passé simple":["tins","tins","tint","tînmes","tîntes","tinrent"], "passé composé":["ai tenu","as tenu","a tenu","avons tenu","avez tenu","ont tenu"], "plus-que-parfait":["avais tenu","avais tenu","avait tenu","avions tenu","aviez tenu","avaient tenu"], "futur antérieur":["aurai tenu","auras tenu","aura tenu","aurons tenu","aurez tenu","auront tenu"], "passé antérieur":["eus tenu","eus tenu","eut tenu","eûmes tenu","eûtes tenu","eurent tenu"] },
+    { inf:"devoir",    regles_erreur:{ default:"avoir_auxiliaire", futur:"futur_irregulier", "passé simple":"passe_simple_irreg" },
+      présent:["dois","dois","doit","devons","devez","doivent"], imparfait:["devais","devais","devait","devions","deviez","devaient"], futur:["devrai","devras","devra","devrons","devrez","devront"], "passé simple":["dus","dus","dut","dûmes","dûtes","durent"], "passé composé":["ai dû","as dû","a dû","avons dû","avez dû","ont dû"], "plus-que-parfait":["avais dû","avais dû","avait dû","avions dû","aviez dû","avaient dû"], "futur antérieur":["aurai dû","auras dû","aura dû","aurons dû","aurez dû","auront dû"], "passé antérieur":["eus dû","eus dû","eut dû","eûmes dû","eûtes dû","eurent dû"] },
+    { inf:"croire",    regles_erreur:{ default:"avoir_auxiliaire", "passé simple":"passe_simple_irreg" },
+      présent:["crois","crois","croit","croyons","croyez","croient"], imparfait:["croyais","croyais","croyait","croyions","croyiez","croyaient"], futur:["croirai","croiras","croira","croirons","croirez","croiront"], "passé simple":["crus","crus","crut","crûmes","crûtes","crurent"], "passé composé":["ai cru","as cru","a cru","avons cru","avez cru","ont cru"], "plus-que-parfait":["avais cru","avais cru","avait cru","avions cru","aviez cru","avaient cru"], "futur antérieur":["aurai cru","auras cru","aura cru","aurons cru","aurez cru","auront cru"], "passé antérieur":["eus cru","eus cru","eut cru","eûmes cru","eûtes cru","eurent cru"] },
+    { inf:"peindre",   regles_erreur:{ default:"avoir_auxiliaire", "passé simple":"passe_simple_irreg" },
+      présent:["peins","peins","peint","peignons","peignez","peignent"], imparfait:["peignais","peignais","peignait","peignions","peigniez","peignaient"], futur:["peindrai","peindras","peindra","peindrons","peindrez","peindront"], "passé simple":["peignis","peignis","peignit","peignîmes","peignîtes","peignirent"], "passé composé":["ai peint","as peint","a peint","avons peint","avez peint","ont peint"], "plus-que-parfait":["avais peint","avais peint","avait peint","avions peint","aviez peint","avaient peint"], "futur antérieur":["aurai peint","auras peint","aura peint","aurons peint","aurez peint","auront peint"], "passé antérieur":["eus peint","eus peint","eut peint","eûmes peint","eûtes peint","eurent peint"] },
+    { inf:"partir",    regles_erreur:{ default:"etre_auxiliaire", "passé simple":"passe_simple_irreg" },
+      présent:["pars","pars","part","partons","partez","partent"], imparfait:["partais","partais","partait","partions","partiez","partaient"], futur:["partirai","partiras","partira","partirons","partirez","partiront"], "passé simple":["partis","partis","partit","partîmes","partîtes","partirent"], "passé composé":["suis parti","es parti","est parti","sommes partis","êtes partis","sont partis"], "plus-que-parfait":["étais parti","étais parti","était parti","étions partis","étiez partis","étaient partis"], "futur antérieur":["serai parti","seras parti","sera parti","serons partis","serez partis","seront partis"], "passé antérieur":["fus parti","fus parti","fut parti","fûmes partis","fûtes partis","furent partis"] },
+    { inf:"écrire",    regles_erreur:{ default:"avoir_auxiliaire", "passé simple":"passe_simple_irreg" },
+      présent:["écris","écris","écrit","écrivons","écrivez","écrivent"], imparfait:["écrivais","écrivais","écrivait","écrivions","écriviez","écrivaient"], futur:["écrirai","écriras","écrira","écrirons","écrirez","écriront"], "passé simple":["écrivis","écrivis","écrivit","écrivîmes","écrivîtes","écrivirent"], "passé composé":["ai écrit","as écrit","a écrit","avons écrit","avez écrit","ont écrit"], "plus-que-parfait":["avais écrit","avais écrit","avait écrit","avions écrit","aviez écrit","avaient écrit"], "futur antérieur":["aurai écrit","auras écrit","aura écrit","aurons écrit","aurez écrit","auront écrit"], "passé antérieur":["eus écrit","eus écrit","eut écrit","eûmes écrit","eûtes écrit","eurent écrit"] },
+    { inf:"lire",      regles_erreur:{ default:"avoir_auxiliaire", "passé simple":"passe_simple_irreg" },
+      présent:["lis","lis","lit","lisons","lisez","lisent"], imparfait:["lisais","lisais","lisait","lisions","lisiez","lisaient"], futur:["lirai","liras","lira","lirons","lirez","liront"], "passé simple":["lus","lus","lut","lûmes","lûtes","lurent"], "passé composé":["ai lu","as lu","a lu","avons lu","avez lu","ont lu"], "plus-que-parfait":["avais lu","avais lu","avait lu","avions lu","aviez lu","avaient lu"], "futur antérieur":["aurai lu","auras lu","aura lu","aurons lu","aurez lu","auront lu"], "passé antérieur":["eus lu","eus lu","eut lu","eûmes lu","eûtes lu","eurent lu"] },
+    { inf:"connaître", regles_erreur:{ default:"connaitre", "passé simple":"passe_simple_irreg" },
+      présent:["connais","connais","connaît","connaissons","connaissez","connaissent"], imparfait:["connaissais","connaissais","connaissait","connaissions","connaissiez","connaissaient"], futur:["connaîtrai","connaîtras","connaîtra","connaîtrons","connaîtrez","connaîtront"], "passé simple":["connus","connus","connut","connûmes","connûtes","connurent"], "passé composé":["ai connu","as connu","a connu","avons connu","avez connu","ont connu"], "plus-que-parfait":["avais connu","avais connu","avait connu","avions connu","aviez connu","avaient connu"], "futur antérieur":["aurai connu","auras connu","aura connu","aurons connu","aurez connu","auront connu"], "passé antérieur":["eus connu","eus connu","eut connu","eûmes connu","eûtes connu","eurent connu"] },
+    { inf:"ouvrir",    regles_erreur:{ default:"ouvrir_offrir", "passé simple":"passe_simple_irreg" },
+      présent:["ouvre","ouvres","ouvre","ouvrons","ouvrez","ouvrent"], imparfait:["ouvrais","ouvrais","ouvrait","ouvrions","ouvriez","ouvraient"], futur:["ouvrirai","ouvriras","ouvrira","ouvrirons","ouvrirez","ouvriront"], "passé simple":["ouvris","ouvris","ouvrit","ouvrîmes","ouvrîtes","ouvrirent"], "passé composé":["ai ouvert","as ouvert","a ouvert","avons ouvert","avez ouvert","ont ouvert"], "plus-que-parfait":["avais ouvert","avais ouvert","avait ouvert","avions ouvert","aviez ouvert","avaient ouvert"], "futur antérieur":["aurai ouvert","auras ouvert","aura ouvert","aurons ouvert","aurez ouvert","auront ouvert"], "passé antérieur":["eus ouvert","eus ouvert","eut ouvert","eûmes ouvert","eûtes ouvert","eurent ouvert"] }
+];
+
+// Pronoms affichés sur la carte (aide visuelle)
+const personnes      = ["Je / J'", "Tu", "Il / Elle", "Nous", "Vous", "Ils / Elles"];
+// Pronoms attendus dans la réponse de l'élève
+const pronomsReponse = ["je", "tu", "il", "nous", "vous", "ils"];
+
+/* Construit la réponse complète attendue : pronom + verbe conjugué
+   Gère l'élision : je + ai → j'ai, je + étais → j'étais, etc. */
+function construireReponse(pIdx, formeVerbe) {
+    if (pIdx === 0) {
+        if (/^[aeéèêëiîïoôuùûüœhà]/i.test(formeVerbe)) {
+            return "j'" + formeVerbe;
+        }
+        return "je " + formeVerbe;
+    }
+    return pronomsReponse[pIdx] + " " + formeVerbe;
+}
+
+let questions = [], curIdx = 0, score = 0, totalQ = 10;
+let selectedTemps = "présent";
+
+/* ── Sélection du temps ── */
+document.querySelectorAll('.temps-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.temps-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedTemps = btn.dataset.temps;
+    });
+});
+
+/* ── +/- nombre de questions ── */
+function changeNb(delta) {
+    const inp = document.getElementById('nbQuestions');
+    inp.value = Math.max(1, Math.min(144, (parseInt(inp.value) || 10) + delta));
+}
+
+/* ── Mélange Fisher-Yates ── */
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function startApp() {
+    const nb = parseInt(document.getElementById('nbQuestions').value);
+    totalQ = (isNaN(nb) || nb < 1) ? 10 : Math.min(nb, verbes.length * 6);
+
+    let pool = [];
+    for (let v of verbes)
+        for (let pIdx = 0; pIdx < 6; pIdx++) {
+            const formeVerbe = v[selectedTemps][pIdx];
+            pool.push({
+                inf: v.inf,
+                pers: personnes[pIdx],
+                pIdx,
+                temps: selectedTemps,
+                formeSeule: formeVerbe,                          // verbe seul (pour l'analyse d'erreur)
+                reponse: construireReponse(pIdx, formeVerbe),    // réponse attendue complète
+                regles_erreur: v.regles_erreur
+            });
+        }
+
+    shuffle(pool);
+    questions = pool.slice(0, totalQ);
+
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+    document.getElementById('sidebarStats').style.display = 'flex';
+    document.getElementById('sidebarProgress').style.display = 'block';
+    document.getElementById('sidebarInfo').style.display = 'none';
+    showQuestion();
+}
+
+function showQuestion() {
+    const q = questions[curIdx];
+    const pct = (curIdx / totalQ * 100).toFixed(1);
+
+    document.getElementById('progressBar').style.width = pct + "%";
+    document.getElementById('progFraction').innerText = `${curIdx} / ${totalQ}`;
+    document.getElementById('sideQNum').innerText = `${curIdx + 1} / ${totalQ}`;
+    document.getElementById('tempsBadge').innerText = q.temps.toUpperCase();
+    document.getElementById('verbTarget').innerText = q.inf.toUpperCase();
+    document.getElementById('persTarget').innerText = q.pers;
+
+    const input = document.getElementById('ansVerb');
+    input.value = "";
+    input.classList.remove('correct', 'wrong');
+    document.getElementById('corrVerb').innerText = "";
+    document.getElementById('regleBox').classList.remove('visible');
+    document.getElementById('btnVerify').classList.remove('hidden');
+    document.getElementById('btnNext').classList.add('hidden');
+    setTimeout(() => input.focus(), 50);
+}
+
+/* ══ Analyse intelligente de l'erreur ══ */
+function analyserErreur(userRaw, attenduRaw, q) {
+    const norm = s => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    // Extraire la partie "verbe seul" de la saisie de l'élève pour l'analyse
+    // On retire le pronom attendu en début (je/j'/tu/il/nous/vous/ils)
+    const retirerPronom = (saisie) => {
+        const s = saisie.trim().toLowerCase();
+        const prefs = ["j'","je ","tu ","il ","elle ","nous ","vous ","ils ","elles "];
+        for (const p of prefs) {
+            if (s.startsWith(p)) return s.slice(p.length).trim();
+        }
+        return s;
+    };
+
+    const userVerbeSeul = retirerPronom(userRaw);
+    const attenduVerbeSeul = q.formeSeule || retirerPronom(attenduRaw);
+    const userOrig = userVerbeSeul;
+    const attenduOrig = attenduVerbeSeul.toLowerCase();
+    const temps = q.temps;
+    const pIdx = q.pIdx;
+
+    // Vérifier d'abord si l'élève a oublié le pronom
+    const normUser = norm(userRaw.trim());
+    const normAttendu = norm(attenduRaw.trim());
+    // Si la saisie correspond à la forme seule (sans pronom), signaler l'oubli
+    if (norm(userRaw.trim()) === norm(attenduVerbeSeul)) {
+        return {
+            titre: "⚠️ N'oublie pas le sujet !",
+            texte: `Tu as bien conjugué le verbe, mais il faut écrire le sujet devant : la réponse complète est "${attenduRaw}".`,
+            exemple: `${attenduRaw} ← sujet + verbe conjugué`
+        };
+    }
+
+    // Si l'élève a mis un mauvais pronom
+    const pronoms = ["j'","je","tu","il","elle","nous","vous","ils","elles"];
+    const userLower = userRaw.trim().toLowerCase();
+    const attenduLower = attenduRaw.trim().toLowerCase();
+    const userStartPron = pronoms.find(p => userLower.startsWith(p + " ") || userLower.startsWith(p + "'"));
+    const attenduStartPron = pronoms.find(p => attenduLower.startsWith(p + " ") || attenduLower.startsWith(p + "'"));
+    if (userStartPron && attenduStartPron && userStartPron !== attenduStartPron) {
+        const bonPronom = attenduStartPron === "j'" ? "J' (élision)" : attenduStartPron.charAt(0).toUpperCase() + attenduStartPron.slice(1);
+        return {
+            titre: "⚠️ Mauvais sujet",
+            texte: `Le sujet demandé est "${q.pers}". La réponse doit commencer par "${attenduStartPron}…", pas "${userStartPron}…".`,
+            exemple: `${attenduRaw} ← sujet correct`
+        };
+    }
+
+    const tempsCompose = ["passé composé", "plus-que-parfait", "futur antérieur", "passé antérieur"];
+    if (tempsCompose.includes(temps)) {
+        const partAttend = attenduOrig.split(" ").slice(-1)[0];
+        const partUser   = userOrig.split(" ").slice(-1)[0];
+        const auxAttend  = attenduOrig.replace(partAttend, "").trim();
+        const auxUser    = userOrig.replace(partUser, "").trim();
+
+        if (norm(auxUser) !== norm(auxAttend) && norm(partUser) === norm(partAttend)) {
+            const besoinEtre = attenduOrig.match(/^(suis|es |est |sommes|êtes|sont|étais|était|étions|étiez|étaient|serai|seras|sera |serons|serez|seront|fus|fut|fûmes|fûtes|furent)/);
+            return besoinEtre
+                ? { titre:"⚠️ Mauvais auxiliaire : il faut ÊTRE", texte:`Ce verbe (${q.inf}) se conjugue avec ÊTRE aux temps composés. Le participe passé s'accorde avec le sujet !`, exemple:`${attenduRaw} ← bonne réponse` }
+                : { titre:"⚠️ Mauvais auxiliaire : il faut AVOIR", texte:`Ce verbe (${q.inf}) se conjugue avec AVOIR aux temps composés. Le participe passé est invariable.`, exemple:`${attenduRaw} ← bonne réponse` };
+        }
+        if (norm(auxUser) === norm(auxAttend) && norm(partUser) !== norm(partAttend))
+            return { titre:"⚠️ Mauvais participe passé", texte:`L'auxiliaire est correct, mais le participe passé de "${q.inf}" est "${partAttend}", pas "${partUser}".`, exemple:`${attenduRaw} ← forme correcte` };
+        const besoinEtre2 = attenduOrig.match(/^(suis|es |est |sommes|êtes|sont|étais|était|étions|étiez|étaient|serai|seras|sera |serons|serez|seront|fus|fut|fûmes|fûtes|furent)/);
+        return { titre: besoinEtre2 ? "⚠️ Auxiliaire ÊTRE + participe incorrects" : "⚠️ Auxiliaire AVOIR + participe incorrects",
+            texte: besoinEtre2 ? `Ce verbe se conjugue avec ÊTRE. Le participe est "${partAttend}".` : `Ce verbe se conjugue avec AVOIR. Le participe est "${partAttend}".`,
+            exemple:`${attenduRaw} ← forme complète attendue` };
+    }
+
+    if (temps === "futur") {
+        const futirregs = { "être":"ser","avoir":"aur","aller":"ir","faire":"fer","voir":"verr","venir":"viendr","pouvoir":"pourr","savoir":"saur","vouloir":"voudr","tenir":"tiendr","devoir":"devr" };
+        if (futirregs[q.inf] && !norm(userOrig).startsWith(futirregs[q.inf]))
+            return { titre:"⚠️ Radical de futur irrégulier", texte:`Au futur, "${q.inf}" ne se construit pas sur l'infinitif. Son radical est "${futirregs[q.inf]}-".`, exemple:`${attenduRaw} ← forme attendue` };
+        if (norm(attenduVerbeSeul.slice(-2)) !== norm(userOrig.slice(-2)))
+            return { titre:"⚠️ Terminaison du futur simple", texte:`Les terminaisons du futur sont : -ai, -as, -a, -ons, -ez, -ont pour toutes les personnes. Vérifie la terminaison pour "${q.pers}".`, exemple:`je partirai, tu partiras, il partira, nous partirons, vous partirez, ils partiront` };
+    }
+
+    if (temps === "passé simple") {
+        if (norm(userOrig) === norm(attenduOrig))
+            return { titre:"⚠️ Accent circonflexe manquant", texte:`La forme est bonne, mais il manque l'accent circonflexe (^) aux 1ère et 2ème personnes du pluriel.`, exemple:`nous fûmes, vous fûtes — nous eûmes, vous eûtes — nous fîmes, vous fîtes` };
+        return { titre:"⚠️ Passé simple irrégulier", texte:`Le passé simple de "${q.inf}" est irrégulier. Il faut mémoriser : ${attenduRaw} (${q.pers}).`, exemple:`Recopie : ${attenduRaw}` };
+    }
+
+    if (temps === "présent") {
+        if (["ouvrir","offrir","souffrir","couvrir"].includes(q.inf) && pIdx <= 2)
+            return { titre:"⚠️ Présent des verbes en -vrir / -frir", texte:`Ces verbes se conjuguent comme le 1er groupe au présent : -e, -es, -e (et non -s, -s, -t).`, exemple:`j'ouvre, tu ouvres, il ouvre` };
+        if (["appeler","jeter"].includes(q.inf))
+            return (pIdx <= 2 || pIdx === 5)
+                ? { titre:"⚠️ Doublement de consonne", texte:`Les verbes en -eler/-eter doublent la consonne devant e muet : je, tu, il, ils. Pas nous ni vous.`, exemple:`j'appelle, tu appelles — mais : nous appelons` }
+                : { titre:"⚠️ Pas de doublement ici", texte:`Avec nous et vous, les verbes en -eler/-eter gardent une seule consonne.`, exemple:`nous appelons, vous appelez — et non : nous appellons` };
+        if (q.inf === "acheter" && (pIdx <= 2 || pIdx === 5))
+            return { titre:"⚠️ Accent grave requis", texte:`"Acheter" prend un accent grave (è) devant une syllabe muette : je, tu, il, ils. Pas avec nous et vous.`, exemple:`j'achète, tu achètes — mais : nous achetons` };
+        if (q.inf === "lancer" && pIdx === 3)
+            return { titre:"⚠️ Cédille devant -o", texte:`Les verbes en -cer prennent une cédille (ç) devant "o" pour conserver le son [s].`, exemple:`nous lançons — et non : nous lancons` };
+        if (q.inf === "manger" && pIdx === 3)
+            return { titre:"⚠️ Verbe en -ger : gardez le -e-", texte:`Les verbes en -ger conservent le "e" après le "g" devant "o" pour maintenir le son [ʒ].`, exemple:`nous mangeons — et non : nous mangons` };
+        if (q.inf === "connaître" && pIdx === 2)
+            return { titre:"⚠️ Accent circonflexe sur î", texte:`Les verbes en -aître prennent un accent circonflexe sur le i devant un t.`, exemple:`il connaît, il paraît, il naît` };
+        if (["prendre","apprendre","comprendre"].includes(q.inf))
+            return { titre:"⚠️ Famille de PRENDRE", texte:`Ces verbes sont irréguliers : le -d disparaît au singulier et le radical change au pluriel.`, exemple:`je prends, il prend — mais : nous prenons, ils prennent` };
+        return { titre:"⚠️ Forme du présent incorrecte", texte:`La forme attendue pour "${q.pers} ${q.inf}" est "${attenduRaw}". Ce verbe est irrégulier.`, exemple:`${attenduRaw} ← à retenir` };
+    }
+
+    if (temps === "imparfait") {
+        if (!norm(userOrig).endsWith(norm(["ais","ais","ait","ions","iez","aient"][pIdx])))
+            return { titre:"⚠️ Terminaison de l'imparfait", texte:`Les terminaisons de l'imparfait sont : -ais, -ais, -ait, -ions, -iez, -aient. Le radical vient de "nous" au présent.`, exemple:`mangeons → je mangeais, nous mangions, ils mangeaient` };
+        if (q.inf === "lancer" && [0,1,2,5].includes(pIdx))
+            return { titre:"⚠️ Cédille à l'imparfait", texte:`"Lancer" garde la cédille devant les terminaisons en -a : je lançais, il lançait, ils lançaient. Pas avec -ions/-iez.`, exemple:`je lançais — mais : nous lancions` };
+        if (q.inf === "manger" && [0,1,2,5].includes(pIdx))
+            return { titre:"⚠️ Verbe en -ger à l'imparfait", texte:`"Manger" garde le "e" devant les terminaisons en -a. Pas avec -ions/-iez.`, exemple:`je mangeais — mais : nous mangions` };
+        return { titre:"⚠️ Forme de l'imparfait incorrecte", texte:`La forme attendue est "${attenduRaw}". Le radical de "${q.inf}" à l'imparfait est celui de "nous" au présent.`, exemple:`${attenduRaw} ← à retenir` };
+    }
+
+    return { titre:"ℹ️ Forme attendue", texte:`Pour "${q.pers} + ${q.inf}" au ${temps}, la réponse correcte est "${attenduRaw}".`, exemple:`${attenduRaw}` };
+}
+
+function verifyStep() {
+    const q = questions[curIdx];
+    const input = document.getElementById('ansVerb');
+    // Normalisation : accents ignorés + apostrophes unifiées + minuscules + espaces
+    const normalize = s => s.trim().toLowerCase()
+        .replace(/[''`]/g, "'")           // apostrophes typographiques → '
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // supprime les accents pour comparaison souple
+    const user = normalize(input.value);
+    const expected = normalize(q.reponse);
+
+    if (user === expected) {
+        input.classList.add('correct');
+        score++;
+        document.getElementById('sideScore').innerText = score;
+        document.getElementById('corrVerb').innerHTML = `✅ Bravo !`;
+        document.getElementById('regleBox').classList.remove('visible');
+    } else {
+        input.classList.add('wrong');
+        document.getElementById('corrVerb').innerHTML = `❌ C'était : <strong style="color:#4a7c59">${q.reponse}</strong>`;
+        const conseil = analyserErreur(input.value, q.reponse, q);
+        document.getElementById('regleTitre').innerText = conseil.titre;
+        document.getElementById('regleTexte').innerText = conseil.texte;
+        document.getElementById('regleExemple').innerText = conseil.exemple ? "Ex : " + conseil.exemple : "";
+        document.getElementById('regleBox').classList.add('visible');
+    }
+    document.getElementById('btnVerify').classList.add('hidden');
+    document.getElementById('btnNext').classList.remove('hidden');
+}
+
+function nextQuestion() {
+    curIdx++;
+    document.getElementById('regleBox').classList.remove('visible');
+    if (curIdx < totalQ) showQuestion();
+    else finish();
+}
+
+function finish() {
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('result').classList.remove('hidden');
+    document.getElementById('sidebarStats').style.display = 'none';
+    document.getElementById('sidebarProgress').style.display = 'none';
+    document.getElementById('regleBox').classList.remove('visible');
+
+    const pct = score / totalQ;
+    const note = Math.round(pct * 20 * 10) / 10;
+    document.getElementById('finalScore').innerText = note + "/20";
+    document.getElementById('scoreDetail').innerText = `${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${totalQ}`;
+
+    // Barre de résultat animée
+    setTimeout(() => {
+        document.getElementById('resultBar').style.width = (pct * 100) + "%";
+    }, 200);
+
+    // Emoji selon score
+    const emoji = pct >= 0.9 ? "🏆" : pct >= 0.7 ? "🎯" : pct >= 0.5 ? "📚" : "💪";
+    document.getElementById('resultEmoji').innerText = emoji;
+
+    // Médailles
+    const medals = [
+        { emoji: "🥉", seuil: 0.5 },
+        { emoji: "🥈", seuil: 0.7 },
+        { emoji: "🥇", seuil: 0.9 },
+        { emoji: "🏆", seuil: 1.0 }
+    ];
+    const medRow = document.getElementById('medalsRow');
+    medRow.innerHTML = medals.map(m =>
+        `<div class="medal ${pct >= m.seuil ? 'earned' : 'unearned'}">${m.emoji}</div>`
+    ).join('');
+}
+
+document.getElementById('ansVerb').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        if (!document.getElementById('btnVerify').classList.contains('hidden')) verifyStep();
+        else if (!document.getElementById('btnNext').classList.contains('hidden')) nextQuestion();
+    }
+});
+</script>
+</body>
+</html>
