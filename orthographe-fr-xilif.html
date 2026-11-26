@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orthographe Hero – Collège 6e→3e</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink:    #1a1a2e;
+            --ink2:   #2d3561;
+            --gold:   #c9a84c;
+            --gold2:  #f0d080;
+            --cream:  #faf8f2;
+            --paper:  #f2ede0;
+            --sage:   #4a7c59;
+            --sage2:  #6aab79;
+            --rose:   #c0392b;
+            --border: #d8cdb4;
+            --shadow: rgba(26,26,46,0.12);
+
+            /* Thème Orthographe : vert forêt */
+            --or:     #2e7d52;
+            --or2:    #52b07a;
+            --or-bg:  #e6f5ed;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .hidden { display: none !important; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(46,125,82,0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(45,53,97,0.5) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: repeating-linear-gradient(
+                0deg, transparent, transparent 39px, rgba(201,168,76,0.04) 39px, rgba(201,168,76,0.04) 40px
+            );
+            pointer-events: none;
+        }
+
+        /* ═══ SHELL ═══ */
+        .app-shell {
+            position: relative;
+            width: min(1100px, 96vw);
+            min-height: min(700px, 95vh);
+            background: var(--cream);
+            border-radius: 24px;
+            box-shadow: 0 40px 120px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.2);
+            display: flex;
+            overflow: hidden;
+            animation: shellIn 0.6s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @keyframes shellIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ═══ SIDEBAR ═══ */
+        .sidebar {
+            width: 300px;
+            flex-shrink: 0;
+            background: var(--ink);
+            padding: 40px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: -100px; left: -100px;
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(46,125,82,0.18) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .logo-block { position: relative; z-index: 1; }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            display: block;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 14px rgba(46,125,82,0.55));
+        }
+
+        .logo-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.55rem;
+            color: var(--or2);
+            line-height: 1.1;
+            font-weight: 900;
+        }
+
+        .logo-sub {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.78rem;
+            margin-top: 6px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-stats { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(46,125,82,0.25);
+            border-radius: 12px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stat-icon { font-size: 1.5rem; }
+        .stat-info { flex: 1; }
+        .stat-label { color: rgba(255,255,255,0.4); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; }
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        .sidebar-progress { position: relative; z-index: 1; }
+        .prog-label { color: rgba(255,255,255,0.5); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+        .prog-bar-bg { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+        .prog-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--or), var(--or2));
+            border-radius: 99px;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+        }
+        .prog-fraction { color: rgba(255,255,255,0.3); font-size: 0.75rem; margin-top: 6px; text-align: right; }
+
+        .conseil-box {
+            position: relative; z-index: 1;
+            background: rgba(46,125,82,0.15);
+            border: 1px solid rgba(82,176,122,0.3);
+            border-radius: 12px;
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            animation: fadeUp 0.4s ease both;
+        }
+        .conseil-box.visible { display: flex; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .conseil-titre { color: var(--or2); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+        .conseil-texte { color: rgba(255,255,255,0.75); font-size: 0.82rem; line-height: 1.55; }
+        .conseil-exemple {
+            color: var(--or2);
+            font-size: 0.78rem;
+            font-style: italic;
+            padding-top: 4px;
+            border-top: 1px solid rgba(82,176,122,0.18);
+            line-height: 1.5;
+        }
+
+        /* ═══ MAIN ═══ */
+        .main-panel { flex: 1; display: flex; flex-direction: column; position: relative; }
+
+        /* ── SETUP ── */
+        #setup {
+            flex: 1;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            overflow-y: auto;
+        }
+
+        .setup-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--ink);
+            font-weight: 900;
+        }
+        .setup-header h2 .accent { color: var(--or); }
+        .setup-header p { color: #7f8c8d; font-size: 0.9rem; margin-top: 4px; }
+
+        .setup-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--ink2);
+            opacity: 0.6;
+            margin-bottom: 12px;
+        }
+
+        /* Niveaux */
+        .niveau-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .niv-btn {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #7f8c8d;
+            transition: all 0.2s ease;
+        }
+        .niv-btn:hover { border-color: var(--or2); color: var(--or); transform: translateY(-1px); }
+        .niv-btn.selected {
+            border-color: var(--or);
+            background: var(--or-bg);
+            color: var(--or);
+            box-shadow: 0 4px 14px rgba(46,125,82,0.15);
+        }
+
+        /* Thèmes */
+        .themes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+        .theme-btn {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+            position: relative;
+        }
+        .theme-btn:hover {
+            border-color: var(--or2);
+            background: var(--or-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46,125,82,0.12);
+        }
+        .theme-btn.selected {
+            border-color: var(--or);
+            background: linear-gradient(135deg, #f0faf4, var(--or-bg));
+            box-shadow: 0 4px 16px rgba(46,125,82,0.15);
+        }
+        .theme-btn .t-check { position: absolute; top: 10px; right: 12px; font-size: 0.85rem; opacity: 0; transition: opacity 0.15s; }
+        .theme-btn.selected .t-check { opacity: 1; }
+        .theme-btn .t-icon { font-size: 1.4rem; display: block; margin-bottom: 6px; }
+        .theme-btn .t-name { font-weight: 600; font-size: 0.85rem; color: var(--ink); display: block; }
+        .theme-btn .t-level { font-size: 0.68rem; color: #95a5a6; display: block; margin-top: 2px; }
+
+        /* Nb questions */
+        .nb-row { display: flex; align-items: center; gap: 20px; }
+        .nb-input-wrap {
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            width: 180px;
+        }
+        .nb-btn {
+            width: 44px; height: 48px;
+            background: var(--paper);
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--ink2);
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.15s;
+        }
+        .nb-btn:hover { background: var(--border); }
+        input[type="number"] {
+            flex: 1; border: none; outline: none;
+            text-align: center;
+            font-size: 1.2rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--ink);
+            background: transparent;
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+        .nb-hint { color: #95a5a6; font-size: 0.8rem; }
+
+        /* Btn lancer */
+        .btn-lancer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--or), #1b5236);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 20px 40px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 30px rgba(46,125,82,0.3);
+            margin-top: auto;
+        }
+        .btn-lancer:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(46,125,82,0.4); }
+        .btn-lancer .arrow { font-size: 1.2rem; transition: transform 0.2s; }
+        .btn-lancer:hover .arrow { transform: translateX(4px); }
+
+        /* ── QUIZ ── */
+        #quiz {
+            flex: 1;
+            padding: 44px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            overflow-y: auto;
+        }
+
+        .quiz-top { display: flex; align-items: center; justify-content: space-between; }
+
+        .theme-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--ink);
+            color: var(--or2);
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Carte question */
+        .question-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 48px;
+            text-align: center;
+            box-shadow: 0 4px 30px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--or), var(--or2), var(--gold));
+        }
+
+        .question-type { color: #95a5a6; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.5px; margin-bottom: 10px; text-transform: uppercase; }
+
+        .question-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.3;
+            margin-bottom: 10px;
+        }
+
+        .question-phrase {
+            display: inline-block;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 22px;
+            font-size: 1rem;
+            color: var(--ink2);
+            font-style: italic;
+            margin-top: 6px;
+            line-height: 1.6;
+        }
+
+        /* Trou à compléter */
+        .blank {
+            display: inline-block;
+            min-width: 70px;
+            border-bottom: 2px solid var(--or);
+            color: var(--or);
+            font-weight: 700;
+            font-style: normal;
+            padding: 0 4px;
+            text-align: center;
+        }
+
+        /* QCM */
+        .qcm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+
+        .qcm-btn {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--ink);
+            text-align: left;
+            transition: all 0.18s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .qcm-btn .q-letter {
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            background: var(--paper);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--ink2);
+            flex-shrink: 0;
+            transition: all 0.15s;
+        }
+        .qcm-btn:hover { border-color: var(--or2); background: var(--or-bg); transform: translateY(-1px); }
+        .qcm-btn:hover .q-letter { background: var(--or); color: white; }
+        .qcm-btn.correct-ans { border-color: var(--sage); background: #edf7f1; pointer-events: none; }
+        .qcm-btn.correct-ans .q-letter { background: var(--sage); color: white; }
+        .qcm-btn.wrong-ans { border-color: var(--rose); background: #fdecea; pointer-events: none; }
+        .qcm-btn.wrong-ans .q-letter { background: var(--rose); color: white; }
+        .qcm-btn.disabled { pointer-events: none; opacity: 0.42; }
+
+        /* Saisie libre */
+        .answer-input {
+            width: 100%;
+            padding: 18px 24px;
+            border: 3px solid var(--border);
+            border-radius: 14px;
+            font-size: 1.15rem;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--ink);
+            text-align: center;
+            outline: none;
+            transition: all 0.2s ease;
+            background: white;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+        .answer-input:focus { border-color: var(--or2); box-shadow: 0 0 0 4px rgba(46,125,82,0.1), 0 2px 10px var(--shadow); }
+        .answer-input.correct { border-color: var(--sage); background: #f0faf4; box-shadow: 0 0 0 4px rgba(74,124,89,0.1); }
+        .answer-input.wrong { border-color: var(--rose); background: #fdf0ee; box-shadow: 0 0 0 4px rgba(192,57,43,0.1); }
+
+        .correction-msg { text-align: center; font-size: 1rem; font-weight: 600; min-height: 1.4em; color: var(--ink); }
+
+        /* Boutons */
+        .quiz-btns { display: flex; gap: 14px; }
+
+        .btn-verify {
+            flex: 1; padding: 18px;
+            background: linear-gradient(135deg, var(--gold), #b8860b);
+            color: white; border: none; border-radius: 14px;
+            font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+            letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(201,168,76,0.3);
+        }
+        .btn-verify:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(201,168,76,0.4); }
+
+        .btn-next {
+            flex: 1; padding: 18px;
+            background: linear-gradient(135deg, var(--sage), #357a52);
+            color: white; border: none; border-radius: 14px;
+            font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+            letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(74,124,89,0.3);
+        }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(74,124,89,0.4); }
+
+        /* ── RÉSULTAT ── */
+        #result {
+            flex: 1; padding: 50px 60px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 28px; text-align: center;
+        }
+        .result-emoji { font-size: 5rem; animation: pop 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+        @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .result-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--ink); font-weight: 900; }
+        .result-note { font-family: 'Playfair Display', serif; font-size: 5rem; font-weight: 900; color: var(--or); line-height: 1; text-shadow: 0 4px 20px rgba(46,125,82,0.25); }
+        .result-detail { color: #7f8c8d; font-size: 1rem; }
+        .result-bar-wrap { width: 320px; height: 10px; background: var(--paper); border-radius: 99px; overflow: hidden; }
+        .result-bar { height: 100%; background: linear-gradient(90deg, var(--or), var(--or2)); border-radius: 99px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+        .btn-retry {
+            background: linear-gradient(135deg, var(--ink2), var(--ink));
+            color: white; border: none; border-radius: 14px;
+            padding: 18px 48px;
+            font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+            letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+            transition: all 0.25s ease; box-shadow: 0 8px 30px rgba(26,26,46,0.25);
+        }
+        .btn-retry:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(26,26,46,0.35); }
+        .medals { display: flex; gap: 16px; }
+        .medal { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; border: 2px solid transparent; }
+        .medal.earned  { border-color: var(--or2); background: var(--or-bg); }
+        .medal.unearned{ opacity: 0.2; filter: grayscale(1); }
+
+        /* RESPONSIVE */
+        @media (max-width: 820px) {
+            .app-shell { flex-direction: column; min-height: unset; }
+            .sidebar { width: 100%; padding: 20px 24px; gap: 16px; }
+            #setup, #quiz, #result { padding: 28px 24px; }
+            .themes-grid { grid-template-columns: 1fr 1fr; }
+            .qcm-grid { grid-template-columns: 1fr; }
+            .question-card { padding: 24px 20px; }
+            .question-text { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="sidebar">
+        <div class="logo-block">
+            <span class="logo-icon">✏️</span>
+            <div class="logo-title">Orthographe<br>Hero</div>
+            <div class="logo-sub">Collège · 6e → 3e</div>
+        </div>
+
+        <div class="sidebar-stats" id="sidebarStats" style="display:none;">
+            <div class="stat-card">
+                <span class="stat-icon">⭐</span>
+                <div class="stat-info">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="sideScore">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">❓</span>
+                <div class="stat-info">
+                    <div class="stat-label">Question</div>
+                    <div class="stat-value" id="sideQNum">1</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-progress" id="sidebarProgress" style="display:none;">
+            <div class="prog-label">Progression</div>
+            <div class="prog-bar-bg">
+                <div class="prog-bar-fill" id="progressBar"></div>
+            </div>
+            <div class="prog-fraction" id="progFraction">0 / 0</div>
+        </div>
+
+        <div class="conseil-box" id="conseilBox">
+            <div class="conseil-titre" id="conseilTitre"></div>
+            <div class="conseil-texte" id="conseilTexte"></div>
+            <div class="conseil-exemple" id="conseilExemple"></div>
+        </div>
+
+        <div id="sidebarInfo" style="margin-top:auto;">
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(46,125,82,0.2);border-radius:12px;padding:16px;color:rgba(255,255,255,0.4);font-size:0.78rem;line-height:1.7;">
+                ✏️ Les grands chapitres :<br>
+                <span style="color:rgba(82,176,122,0.85)">Homophones · Accords<br>Conjugaison · Préfixes & suffixes<br>Lettres muettes · Mots invariables</span><br><br>
+                💡 La règle exacte s'affiche à gauche <strong style="color:rgba(255,255,255,0.6)">dès que tu te trompes</strong>.
+            </div>
+        </div>
+    </aside>
+
+    <!-- ══ MAIN ══ -->
+    <div class="main-panel">
+
+        <!-- SETUP -->
+        <div id="setup">
+            <div class="setup-header">
+                <h2>Entraîne-toi en <span class="accent">Orthographe</span></h2>
+                <p>Choisis ton niveau, les thèmes à travailler et le nombre de questions.</p>
+            </div>
+
+            <div>
+                <div class="setup-section-title">1. Ton niveau</div>
+                <div class="niveau-row">
+                    <button class="niv-btn selected" data-niv="6">6ème</button>
+                    <button class="niv-btn" data-niv="5">5ème</button>
+                    <button class="niv-btn" data-niv="4">4ème</button>
+                    <button class="niv-btn" data-niv="3">3ème</button>
+                    <button class="niv-btn" data-niv="tout">Tout</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="setup-section-title">2. Thèmes <span style="opacity:0.5;font-weight:400;text-transform:none;letter-spacing:0;">(cliquer pour sélectionner / désélectionner)</span></div>
+                <div class="themes-grid" id="themesGrid">
+                    <button class="theme-btn selected" data-theme="homophones_gram" onclick="toggleTheme(this)">
+                        <span class="t-check">✓</span>
+                        <span class="t-icon">🔊</span>
+                        <span class="t-name">Homophones grammaticaux</span>
+                        <span class="t-level">6e · 5e · 4e · 3e</span>
+                    </button>
+                    <button class="theme-btn selected" data-theme="homophones_lex" onclick="toggleTheme(this)">
+                        <span class="t-check">✓</span>
+                        <span class="t-icon">🔤</span>
+                        <span class="t-name">Homophones lexicaux</span>
+                        <span class="t-level">6e · 5e · 4e</span>
+                    </button>
+                    <button class="theme-btn selected" data-theme="accords_adj" onclick="toggleTheme(this)">
+                        <span class="t-check">✓</span>
+                        <span class="t-icon">✏️</span>
+                        <span class="t-name">Accords adjectifs & GN</span>
+                        <span class="t-level">6e · 5e · 4e · 3e</span>
+                    </button>
+                    <button class="theme-btn selected" data-theme="accords_pp" onclick="toggleTheme(this)">
+                        <span class="t-check">✓</span>
+                        <span class="t-icon">📝</span>
+                        <span class="t-name">Accord du participe passé</span>
+                        <span class="t-level">5e · 4e · 3e</span>
+                    </button>
+                    <button class="theme-btn selected" data-theme="terminaisons" onclick="toggleTheme(this)">
+                        <span class="t-check">✓</span>
+                        <span class="t-icon">🔡</span>
+                        <span class="t-name">Terminaisons verbales</span>
+                        <span class="t-level">6e · 5e · 4e · 3e</span>
+                    </button>
+                    <button class="theme-btn selected" data-theme="lettres_muettes" onclick="toggleTheme(this)">
+                        <span class="t-check">✓</span>
+                        <span class="t-icon">🤫</span>
+                        <span class="t-name">Lettres muettes & doublement</span>
+                        <span class="t-level">6e · 5e</span>
+                    </button>
+                    <button class="theme-btn selected" data-theme="prefixes" onclick="toggleTheme(this)">
+                        <span class="t-check">✓</span>
+                        <span class="t-icon">🧩</span>
+                        <span class="t-name">Préfixes & suffixes</span>
+                        <span class="t-level">5e · 4e · 3e</span>
+                    </button>
+                    <button class="theme-btn selected" data-theme="invariables" onclick="toggleTheme(this)">
+                        <span class="t-check">✓</span>
+                        <span class="t-icon">🔒</span>
+                        <span class="t-name">Mots invariables & difficultés</span>
+                        <span class="t-level">6e · 5e · 4e · 3e</span>
+                    </button>
+                    <button class="theme-btn selected" data-theme="majuscules" onclick="toggleTheme(this)">
+                        <span class="t-check">✓</span>
+                        <span class="t-icon">🅰️</span>
+                        <span class="t-name">Majuscules & trait d'union</span>
+                        <span class="t-level">6e · 5e</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="setup-section-title">3. Nombre de questions</div>
+                <div class="nb-row">
+                    <div class="nb-input-wrap">
+                        <button class="nb-btn" onclick="changeNb(-5)">−</button>
+                        <input type="number" id="nbQuestions" value="15" min="5" max="60">
+                        <button class="nb-btn" onclick="changeNb(+5)">+</button>
+                    </div>
+                    <span class="nb-hint">Entre 5 et 60 questions, mélangées aléatoirement.</span>
+                </div>
+            </div>
+
+            <button class="btn-lancer" onclick="startApp()">
+                Lancer l'entraînement <span class="arrow">→</span>
+            </button>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quiz" class="hidden">
+            <div class="quiz-top">
+                <div class="theme-badge">
+                    <span id="themeBadgeIcon">✏️</span>
+                    <span id="themeBadgeText">ORTHOGRAPHE</span>
+                </div>
+                <span style="font-size:0.78rem;color:#bdc3c7;" id="quizCounter">1 / 15</span>
+            </div>
+
+            <div class="question-card">
+                <div class="question-type" id="questionType">—</div>
+                <div class="question-text" id="questionText">—</div>
+                <div id="questionPhrase"></div>
+            </div>
+
+            <div id="answerZone"></div>
+            <div class="correction-msg" id="corrMsg"></div>
+
+            <div class="quiz-btns">
+                <button id="btnVerify" class="btn-verify" onclick="verifyStep()">✓ Vérifier</button>
+                <button id="btnNext" class="btn-next hidden" onclick="nextQuestion()">Continuer →</button>
+            </div>
+        </div>
+
+        <!-- RÉSULTAT -->
+        <div id="result" class="hidden">
+            <div class="result-emoji" id="resultEmoji">🏆</div>
+            <div class="result-title">Entraînement terminé !</div>
+            <div class="result-note" id="finalScore">—</div>
+            <div class="result-bar-wrap">
+                <div class="result-bar" id="resultBar" style="width:0%"></div>
+            </div>
+            <div class="result-detail" id="scoreDetail"></div>
+            <div class="medals" id="medalsRow"></div>
+            <button class="btn-retry" onclick="location.reload()">↺ Recommencer</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   BASE DE QUESTIONS — Orthographe collège 6e→3e
+   type : "qcm" | "saisie"
+   reponse : lettre (qcm) | texte exact, variantes séparées par |
+═══════════════════════════════════════════════════════════ */
+const allQuestions = [
+
+/* ══════════════ HOMOPHONES GRAMMATICAUX ══════════════ */
+{ theme:"homophones_gram", niveau:6, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"Le chien ___ mangé sa croquette.",
+  choix:["A. a","B. à"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ a / à", texte:"'A' (sans accent) est le verbe AVOIR conjugué (il a). On peut le remplacer par 'avait'. 'À' (avec accent) est une préposition de lieu ou de temps — on ne peut pas le remplacer par 'avait'.", exemple:"Le chien a mangé → avait mangé ✔  /  Il va à Paris → avait Paris ✘" } },
+
+{ theme:"homophones_gram", niveau:6, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"___ va au cinéma ce soir.",
+  choix:["A. On","B. Ont"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ on / ont", texte:"'On' est un pronom sujet (= il). 'Ont' est le verbe AVOIR (ils ont). Astuce : remplace par 'ils' → si ça marche, c'est 'ont' ; si ça marche avec 'il', c'est 'on'.", exemple:"On part → il part ✔  /  Ils ont faim → Ont faim ✔" } },
+
+{ theme:"homophones_gram", niveau:6, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"Mes parents ___ très contents de mes notes.",
+  choix:["A. sont","B. son"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ sont / son", texte:"'Sont' est le verbe ÊTRE (ils sont). 'Son' est un déterminant possessif (son livre). Astuce : remplace par 'étaient' → si ça marche, c'est 'sont'.", exemple:"Sont contents → étaient contents ✔  /  Son livre → étaient livre ✘" } },
+
+{ theme:"homophones_gram", niveau:6, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"Je cherche ___ clés.",
+  choix:["A. mes","B. mais","C. m'est"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ mes / mais", texte:"'Mes' est un déterminant possessif (= mon au pluriel). 'Mais' est une conjonction de coordination (= cependant, pourtant).", exemple:"mes clés (= mon pluriel) / Il est gentil mais timide (= cependant)." } },
+
+{ theme:"homophones_gram", niveau:6, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"Elle est partie ___ le parc.",
+  choix:["A. vers","B. ver","C. verre"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ vers / ver / verre", texte:"'Vers' (préposition) indique une direction. 'Ver' est un animal (ver de terre). 'Verre' est un récipient ou un matériau.", exemple:"vers le nord / un ver de terre / un verre d'eau" } },
+
+{ theme:"homophones_gram", niveau:5, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"Il faut ___ il parte maintenant.",
+  choix:["A. que","B. qu'","C. quoi"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ que / qu' (élision)", texte:"'Que' s'élide en 'qu'' devant une voyelle ou un h muet. Devant 'il', on écrit donc 'qu'il'.", exemple:"qu'il vienne / qu'elle parte / qu'on dise / que tu fasses" } },
+
+{ theme:"homophones_gram", niveau:5, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"C'est ___ faute, pas la mienne.",
+  choix:["A. ta","B. t'a","C. tât"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ ta / t'a", texte:"'Ta' est un déterminant possessif féminin (ta faute = la tienne). 'T'a' = te + a (verbe avoir) : il t'a appelé.", exemple:"ta sœur / ta chambre / Il t'a écrit une lettre." } },
+
+{ theme:"homophones_gram", niveau:5, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"Nous ___ allés au musée hier.",
+  choix:["A. sommes","B. somme"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ sommes / somme", texte:"'Sommes' est le verbe ÊTRE (1re personne du pluriel). 'Somme' est un nom (une somme d'argent) ou le verbe 'sommer'.", exemple:"nous sommes partis / une somme importante" } },
+
+{ theme:"homophones_gram", niveau:5, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"___ tu terminé tes devoirs ?",
+  choix:["A. As","B. A","C. À"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ as / a / à", texte:"'As' est le verbe AVOIR à la 2e personne du singulier (tu as). 'A' : 3e personne (il a). 'À' : préposition.", exemple:"As-tu faim ? / Il a mangé. / Il va à l'école." } },
+
+{ theme:"homophones_gram", niveau:4, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"Je ne sais pas ___ il viendra.",
+  choix:["A. si","B. s'y","C. ci"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ si / s'y", texte:"'Si' est une conjonction de subordination (condition, interrogation indirecte). 'S'y' = se + y (pronom). Astuce : peux-tu remplacer par 'se trouver là' ? → s'y.", exemple:"Je ne sais pas si (= whether) / Il s'y intéresse (= s'intéresse à cela)." } },
+
+{ theme:"homophones_gram", niveau:4, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"Il marche ___ doucement pour ne pas faire de bruit.",
+  choix:["A. très","B. trai","C. trè"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ très / trait", texte:"'Très' est un adverbe d'intensité, toujours invariable. Il ne prend jamais de trait d'union avec l'adjectif qu'il modifie. Ne pas confondre avec 'trait' (ligne) ou 'trop'.", exemple:"très grand / très beau / très lentement" } },
+
+{ theme:"homophones_gram", niveau:4, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"___ problème est difficile à résoudre.",
+  choix:["A. Ce","B. Se"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ ce / se", texte:"'Ce' est un déterminant démonstratif ou un pronom (ce que). 'Se' est un pronom réfléchi (il se lave). Astuce : si tu peux remplacer par 'cela', c'est 'ce'. Si c'est un pronom réfléchi, c'est 'se'.", exemple:"Ce problème (= cela) / Il se lave (pronom réfléchi)." } },
+
+{ theme:"homophones_gram", niveau:3, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"___ qu'il dit ne m'intéresse pas.",
+  choix:["A. Ce","B. Se","C. Ceux"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ ce que / se", texte:"'Ce que' (pronom relatif neutre) introduit une proposition relative : 'ce que' = la chose que. 'Se' est un pronom réfléchi devant un verbe.", exemple:"Ce que tu fais est bien. / Il se demande si… / Ceux que j'aime." } },
+
+{ theme:"homophones_gram", niveau:3, type:"qcm", typeLabel:"🔊 Homophones grammaticaux",
+  question:"Quel est le mot correct ?",
+  phrase:"Il ___ souvient encore de cette journée.",
+  choix:["A. se","B. ce","C. s'en"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ se / ce", texte:"'Se' est le pronom réfléchi du verbe 'se souvenir'. Le verbe 'se souvenir' est pronominal : il se construit toujours avec 'se'.", exemple:"Il se souvient. / Elle se souvient. / Ils se souviennent." } },
+
+/* ══════════════ HOMOPHONES LEXICAUX ══════════════ */
+{ theme:"homophones_lex", niveau:6, type:"qcm", typeLabel:"🔤 Homophones lexicaux",
+  question:"Quel mot convient dans cette phrase ?",
+  phrase:"Il a planté un ___ dans le jardin.",
+  choix:["A. chêne","B. chaîne","C. schène"],
+  reponse:"A",
+  conseil:{ titre:"ℹ️ chêne / chaîne", texte:"Un 'chêne' est un arbre (ê = accent circonflexe, fait penser aux feuilles d'arbre). Une 'chaîne' est une suite d'anneaux reliés ou une émission TV.", exemple:"Le chêne est un arbre robuste. / Une chaîne en or. / La chaîne de télévision." } },
+
+{ theme:"homophones_lex", niveau:6, type:"qcm", typeLabel:"🔤 Homophones lexicaux",
+  question:"Quel mot convient dans cette phrase ?",
+  phrase:"La ___ s'est transformée en papillon.",
+  choix:["A. chenille","B. chénille","C. chainille"],
+  reponse:"A",
+  conseil:{ titre:"ℹ️ chenille", texte:"'Chenille' s'écrit avec un 'e' sans accent. C'est la larve du papillon. Un moyen de retenir : chenille → chemin → elle chemine lentement.", exemple:"La chenille tisse son cocon. / Un pull en chenille (tissu)." } },
+
+{ theme:"homophones_lex", niveau:6, type:"qcm", typeLabel:"🔤 Homophones lexicaux",
+  question:"Quel mot convient dans cette phrase ?",
+  phrase:"Elle a acheté un bouquet de ___ roses.",
+  choix:["A. cent","B. sang","C. sans","D. sens"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ cent / sang / sans / sens", texte:"'Cent' = 100 (nombre). 'Sang' = liquide vital. 'Sans' = préposition (absence). 'Sens' = signification ou direction.", exemple:"cent euros / du sang rouge / sans toi / ça n'a pas de sens" } },
+
+{ theme:"homophones_lex", niveau:5, type:"qcm", typeLabel:"🔤 Homophones lexicaux",
+  question:"Quel mot convient dans cette phrase ?",
+  phrase:"Le ___ du navire a guidé l'équipage.",
+  choix:["A. capitaine","B. cap","C. cape"],
+  reponse:"B",
+  conseil:{ titre:"ℹ️ cap / cape", texte:"'Cap' est une avancée de terre dans la mer, ou une direction ('mettre le cap sur'). 'Cape' est un vêtement sans manches. Ici, 'le cap' = la direction.", exemple:"Le cap Horn / mettre le cap sur / une cape de velours." } },
+
+{ theme:"homophones_lex", niveau:5, type:"qcm", typeLabel:"🔤 Homophones lexicaux",
+  question:"Quel mot convient dans cette phrase ?",
+  phrase:"Il a frappé un grand ___ sur la table.",
+  choix:["A. coup","B. cou","C. coût"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ coup / cou / coût", texte:"'Coup' = frappe, choc (un coup de poing). 'Cou' = partie du corps entre la tête et les épaules. 'Coût' = prix, valeur monétaire.", exemple:"un coup de tonnerre / un foulard autour du cou / le coût de la vie" } },
+
+{ theme:"homophones_lex", niveau:4, type:"qcm", typeLabel:"🔤 Homophones lexicaux",
+  question:"Quel mot convient dans cette phrase ?",
+  phrase:"Cette décision ___ toute l'équipe.",
+  choix:["A. affecte","B. effacte","C. affète"],
+  reponse:"A",
+  conseil:{ titre:"ℹ️ affecter / effectuer", texte:"'Affecter' = toucher émotionnellement, ou attribuer à un poste. Ne pas confondre avec 'effectuer' (réaliser une action).", exemple:"Cette nouvelle m'a affecté. / Il effectue un virage." } },
+
+{ theme:"homophones_lex", niveau:4, type:"qcm", typeLabel:"🔤 Homophones lexicaux",
+  question:"Quel mot convient dans cette phrase ?",
+  phrase:"Elle porte une belle ___ bleue.",
+  choix:["A. robe","B. rob","C. robbe"],
+  reponse:"A",
+  conseil:{ titre:"ℹ️ Orthographe de 'robe'", texte:"'Robe' s'écrit avec un seul b. Beaucoup de mots français avec le son [b] entre voyelles n'ont qu'un seul b. Exemple contraire : abbé, abbaye (doubles).", exemple:"une robe / un cube / une tribu / une probe" } },
+
+/* ══════════════ ACCORDS ADJECTIFS & GN ══════════════ */
+{ theme:"accords_adj", niveau:6, type:"qcm", typeLabel:"✏️ Accords adjectifs & GN",
+  question:"Quelle est la forme correcte de l'adjectif ?",
+  phrase:"Des fleurs ___ poussent dans le jardin.",
+  choix:["A. coloré","B. colorée","C. colorées","D. colorés"],
+  reponse:"C",
+  conseil:{ titre:"⚠️ Accord de l'adjectif épithète", texte:"L'adjectif épithète s'accorde en genre et en nombre avec le nom qu'il qualifie. 'Fleurs' est féminin pluriel → -ées.", exemple:"un bouquet coloré / une fleur colorée / des bouquets colorés / des fleurs colorées" } },
+
+{ theme:"accords_adj", niveau:6, type:"qcm", typeLabel:"✏️ Accords adjectifs & GN",
+  question:"Quelle est la forme correcte ?",
+  phrase:"Ma sœur est très ___ en mathématiques.",
+  choix:["A. doué","B. douée","C. doués","D. douées"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ Accord de l'attribut du sujet", texte:"L'attribut du sujet s'accorde avec le sujet. 'Ma sœur' est féminin singulier → 'douée'.", exemple:"Mon frère est doué. / Ma sœur est douée. / Mes frères sont doués. / Mes sœurs sont douées." } },
+
+{ theme:"accords_adj", niveau:5, type:"qcm", typeLabel:"✏️ Accords adjectifs & GN",
+  question:"Quelle est la forme correcte ?",
+  phrase:"Ces romans sont ___ intéressants.",
+  choix:["A. très","B. très très","C. trés"],
+  reponse:"A",
+  conseil:{ titre:"ℹ️ 'Très' : adverbe invariable", texte:"'Très' est un adverbe d'intensité. Il est toujours invariable et s'écrit sans accent sur le 'e'. Il ne prend jamais de s.", exemple:"très grand / très grande / très grands / très intéressant" } },
+
+{ theme:"accords_adj", niveau:5, type:"qcm", typeLabel:"✏️ Accords adjectifs & GN",
+  question:"Quelle est la forme correcte de l'adjectif ?",
+  phrase:"Elle porte des chaussures ___ et ___ .",
+  choix:["A. blanche, rouge","B. blanches, rouges","C. blanc, rouge","D. blanche, rouges"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ Accord de plusieurs adjectifs", texte:"Chaque adjectif s'accorde avec le nom 'chaussures' (féminin pluriel). Les deux adjectifs doivent être au féminin pluriel.", exemple:"Des chaussures blanches et rouges. / Des manteaux noirs et gris." } },
+
+{ theme:"accords_adj", niveau:4, type:"qcm", typeLabel:"✏️ Accords adjectifs & GN",
+  question:"Quelle est la forme correcte ?",
+  phrase:"Des filles ___ et ___ participent au tournoi.",
+  choix:["A. sportif, motivé","B. sportives, motivées","C. sportive, motivée","D. sportifs, motivés"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ Adjectifs au féminin pluriel", texte:"'Filles' est féminin pluriel. Les adjectifs prennent le genre et le nombre du nom. 'Sportif' → 'sportives' (f.pl.), 'motivé' → 'motivées' (f.pl.).", exemple:"des garçons sportifs et motivés / des filles sportives et motivées" } },
+
+{ theme:"accords_adj", niveau:4, type:"saisie", typeLabel:"✏️ Accords adjectifs & GN",
+  question:"Écris l'adjectif 'beau' à la bonne forme pour ce groupe nominal.",
+  phrase:"de ___ histoires",
+  reponse:"belles",
+  conseil:{ titre:"⚠️ Beau → belle → beaux → belles", texte:"'Beau' est un adjectif irrégulier. Il devient 'bel' devant une voyelle (un bel homme), 'belle' au féminin, 'beaux' au masculin pluriel, 'belles' au féminin pluriel.", exemple:"un beau film / un bel acteur / une belle actrice / de belles histoires / de beaux films" } },
+
+{ theme:"accords_adj", niveau:3, type:"saisie", typeLabel:"✏️ Accords adjectifs & GN",
+  question:"Écris le groupe nominal au féminin pluriel.",
+  phrase:"un homme vieux et jaloux → des femmes ___",
+  reponse:"vieilles et jalouses",
+  conseil:{ titre:"⚠️ Vieux → vieille / jaloux → jalouse", texte:"'Vieux' fait 'vieille' au féminin (viel devant voyelle). 'Jaloux' fait 'jalouse' au féminin (les adjectifs en -eux font -euse au féminin).", exemple:"un vieux monsieur / une vieille dame / un garçon jaloux / une fille jalouse" } },
+
+/* ══════════════ ACCORD DU PARTICIPE PASSÉ ══════════════ */
+{ theme:"accords_pp", niveau:5, type:"qcm", typeLabel:"📝 Accord du participe passé",
+  question:"Quelle est la forme correcte du participe passé ?",
+  phrase:"Elles sont ___ en retard.",
+  choix:["A. arrivé","B. arrivés","C. arrivée","D. arrivées"],
+  reponse:"D",
+  conseil:{ titre:"⚠️ PP avec être → accord avec le sujet", texte:"Avec l'auxiliaire ÊTRE, le participe passé s'accorde toujours avec le sujet. 'Elles' → féminin pluriel → -ées.", exemple:"Il est arrivé. / Elle est arrivée. / Ils sont arrivés. / Elles sont arrivées." } },
+
+{ theme:"accords_pp", niveau:5, type:"qcm", typeLabel:"📝 Accord du participe passé",
+  question:"Quelle est la forme correcte du participe passé ?",
+  phrase:"Nous avons ___ ce film.",
+  choix:["A. regardé","B. regardés","C. regardée","D. regardées"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ PP avec avoir → pas d'accord si COD après", texte:"Avec AVOIR, le participe passé s'accorde avec le COD seulement si ce COD est placé AVANT le verbe. Ici 'ce film' est APRÈS → pas d'accord.", exemple:"Nous avons regardé ce film. / Le film que nous avons regardé (COD avant → accord)." } },
+
+{ theme:"accords_pp", niveau:4, type:"qcm", typeLabel:"📝 Accord du participe passé",
+  question:"Quelle est la forme correcte du participe passé ?",
+  phrase:"La lettre qu'il a ___ est magnifique.",
+  choix:["A. écrit","B. écrite","C. écrits","D. écrites"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ PP avec avoir — COD placé avant", texte:"'Que' reprend 'la lettre' (féminin singulier) et est placé AVANT le verbe → le participe s'accorde : écrite (f.sg.).", exemple:"La lettre qu'il a écrite. / Les lettres qu'il a écrites. / Le poème qu'il a écrit." } },
+
+{ theme:"accords_pp", niveau:4, type:"qcm", typeLabel:"📝 Accord du participe passé",
+  question:"Quelle est la forme correcte du participe passé ?",
+  phrase:"Elles se sont ___ au parc.",
+  choix:["A. promenée","B. promenées","C. promené","D. promenés"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ PP des verbes pronominaux", texte:"Pour les verbes pronominaux avec ÊTRE, le participe s'accorde avec le sujet si le pronom réfléchi est COD. 'Se promener' : 'se' est COD → accord avec 'elles' (féminin pluriel) → -ées.", exemple:"Elles se sont promenées. / Ils se sont promenés. / Elle s'est promenée." } },
+
+{ theme:"accords_pp", niveau:3, type:"qcm", typeLabel:"📝 Accord du participe passé",
+  question:"Quelle est la forme correcte ?",
+  phrase:"Les résultats qu'on a ___ sont encourageants.",
+  choix:["A. obtenus","B. obtenu","C. obtenues","D. obtenue"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Accord PP — antécédent masculin pluriel", texte:"'Que' reprend 'les résultats' (masculin pluriel) placé AVANT le verbe → accord masculin pluriel → -us.", exemple:"Les résultats qu'on a obtenus / Les notes qu'on a obtenues / Le prix qu'on a obtenu." } },
+
+/* ══════════════ TERMINAISONS VERBALES ══════════════ */
+{ theme:"terminaisons", niveau:6, type:"qcm", typeLabel:"🔡 Terminaisons verbales",
+  question:"Quelle est la bonne terminaison ?",
+  phrase:"Tu manges / tu mange___ ?",
+  choix:["A. tu mange","B. tu manges","C. tu mangez"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ Terminaison -es à la 2e personne du singulier", texte:"Au présent de l'indicatif, le verbe conjugué à la 2e personne du singulier (tu) prend un -s pour les verbes du 1er groupe (-er), sauf les verbes impératifs.", exemple:"tu parles / tu manges / tu chantes / tu joues" } },
+
+{ theme:"terminaisons", niveau:6, type:"qcm", typeLabel:"🔡 Terminaisons verbales",
+  question:"Quelle est la bonne terminaison ?",
+  phrase:"Nous all___ au stade demain.",
+  choix:["A. Nous allons","B. Nous allez","C. Nous allent"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Terminaisons de 'nous' et 'vous' au présent", texte:"À la 1re personne du pluriel (nous), le verbe prend toujours -ons. À la 2e personne du pluriel (vous), il prend -ez (sauf êtes, faites, dites).", exemple:"nous allons / nous mangeons / vous allez / vous faites (exception)" } },
+
+{ theme:"terminaisons", niveau:6, type:"qcm", typeLabel:"🔡 Terminaisons verbales",
+  question:"Infinitif ou participe passé ? Quelle est la bonne orthographe ?",
+  phrase:"Il vient de ___ son repas.",
+  choix:["A. finir","B. fini","C. finis","D. finie"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ Infinitif vs participe passé après 'de'", texte:"Après 'venir de', on utilise l'infinitif ou le participe ? Ici 'vient de' + infinitif → 'finir' serait aussi acceptable, mais 'fini' fonctionne mieux comme participe. Règle : après un auxiliaire (a, est, vient de…), on emploie le participe passé.", exemple:"Il vient de finir son repas (infinitif) / Il a fini son repas (participe passé)." } },
+
+{ theme:"terminaisons", niveau:5, type:"qcm", typeLabel:"🔡 Terminaisons verbales",
+  question:"Infinitif ou participe passé ? Choisissez la forme correcte.",
+  phrase:"J'entends les oiseaux ___ .",
+  choix:["A. chanté","B. chanter","C. chantés","D. chantées"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ Infinitif après un verbe de perception", texte:"Après les verbes de perception (entendre, voir, écouter, regarder, sentir…), on emploie l'infinitif. Astuce : on peut remplacer par 'ils chantent' → si ça marche, c'est l'infinitif.", exemple:"J'entends les oiseaux chanter. / Je vois les enfants jouer. / Il sent la pluie venir." } },
+
+{ theme:"terminaisons", niveau:5, type:"qcm", typeLabel:"🔡 Terminaisons verbales",
+  question:"Quelle est la bonne forme verbale ?",
+  phrase:"Si tu ___ plus tôt, tu aurais pu venir.",
+  choix:["A. partis","B. partait","C. étais parti","D. partes"],
+  reponse:"C",
+  conseil:{ titre:"⚠️ Condition irréelle dans le passé", texte:"Si + plus-que-parfait → conditionnel passé (dans la principale). 'Si tu étais parti plus tôt, tu aurais pu venir.'", exemple:"Si j'avais su, je serais venu. / Si elle avait travaillé, elle aurait réussi." } },
+
+{ theme:"terminaisons", niveau:4, type:"qcm", typeLabel:"🔡 Terminaisons verbales",
+  question:"Quelle terminaison est correcte au subjonctif présent ?",
+  phrase:"Il faut que tu ___ avant midi.",
+  choix:["A. arrives","B. arriveras","C. arrivais","D. arrivez"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Subjonctif présent — terminaison -es", texte:"Au subjonctif présent, 'tu' prend la terminaison -es pour les verbes du 1er groupe. Le subjonctif s'emploie après 'il faut que', 'bien que', 'pour que'…", exemple:"Il faut que tu arrives / qu'il arrive / que nous arrivions / qu'ils arrivent." } },
+
+{ theme:"terminaisons", niveau:4, type:"qcm", typeLabel:"🔡 Terminaisons verbales",
+  question:"Quelle est la bonne terminaison à l'imparfait ?",
+  phrase:"Quand j'étais enfant, je ___ souvent à la mer.",
+  choix:["A. allais","B. allait","C. allait","D. allé"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Imparfait — 1re personne du singulier", texte:"À la 1re personne du singulier (je), l'imparfait prend la terminaison -ais (jamais -ait). 'Je' → -ais, 'tu' → -ais, 'il' → -ait.", exemple:"j'allais / tu allais / il allait / nous allions / vous alliez / ils allaient" } },
+
+{ theme:"terminaisons", niveau:3, type:"qcm", typeLabel:"🔡 Terminaisons verbales",
+  question:"Quelle est la bonne terminaison au passé simple ?",
+  phrase:"Les soldats ___ courageusement.",
+  choix:["A. combattirent","B. combatèrent","C. combattèrent","D. combattèrent"],
+  reponse:"C",
+  conseil:{ titre:"⚠️ Passé simple — 3e pers. pluriel verbes irréguliers", texte:"Au passé simple, la 3e personne du pluriel des verbes en -ir (2e groupe) et irréguliers prend -irent ou -urent. 'Combattre' est irrégulier → 'ils combattirent'.", exemple:"ils combattirent / ils prirent / ils coururent / ils furent / ils eurent" } },
+
+/* ══════════════ LETTRES MUETTES & DOUBLEMENT ══════════════ */
+{ theme:"lettres_muettes", niveau:6, type:"qcm", typeLabel:"🤫 Lettres muettes & doublement",
+  question:"Quelle est la bonne orthographe ?",
+  phrase:"Il est très ___ .",
+  choix:["A. inteligent","B. intelligent","C. intelligant","D. intelligen"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ Doublement du l dans 'intelligent'", texte:"'Intelligent' s'écrit avec deux l et deux l. Pour vérifier si un adjectif masculin a une lettre muette ou double, on peut penser au féminin : 'intelligente' → on entend le t → lettre muette présente.", exemple:"intelligent / intelligente / l'intelligence / intelligemment" } },
+
+{ theme:"lettres_muettes", niveau:6, type:"qcm", typeLabel:"🤫 Lettres muettes & doublement",
+  question:"Quelle est la bonne orthographe ?",
+  phrase:"Le chat dort sur le ___ .",
+  choix:["A. tapie","B. tapis","C. tapif","D. tapit"],
+  reponse:"B",
+  conseil:{ titre:"⚠️ Lettre muette finale au masculin", texte:"Certains noms masculins se terminent par une consonne muette. Pour la retrouver, pense au féminin ou à un mot de la même famille. 'Tapis' → pas de féminin évident, mais 'tapisser' confirme le s.", exemple:"un tapis / tapisser / une tapisserie" } },
+
+{ theme:"lettres_muettes", niveau:6, type:"qcm", typeLabel:"🤫 Lettres muettes & doublement",
+  question:"Quelle est la bonne orthographe ?",
+  phrase:"Elle est très ___ en classe.",
+  choix:["A. sérieuse","B. serieuse","C. sérieuze","D. sériouse"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Accent aigu et féminin en -euse", texte:"L'adjectif 'sérieux' fait 'sérieuse' au féminin. L'accent aigu est sur le premier 'é'. Les adjectifs en -eux font -euse au féminin.", exemple:"sérieux / sérieuse / heureux / heureuse / nerveux / nerveuse" } },
+
+{ theme:"lettres_muettes", niveau:5, type:"qcm", typeLabel:"🤫 Lettres muettes & doublement",
+  question:"Quelle est la bonne orthographe ?",
+  phrase:"Le ___ de la ville était bondé.",
+  choix:["A. centre","B. centre","C. scenteur","D. senteur"],
+  reponse:"A",
+  conseil:{ titre:"ℹ️ centre / senteur", texte:"'Centre' (lieu, milieu) s'écrit avec un c. 'Senteur' (odeur) est un mot différent. Ne pas confondre avec la prononciation du 'c' devant 'e' qui donne le son [s].", exemple:"le centre-ville / un parfum doux / une senteur de lavande" } },
+
+{ theme:"lettres_muettes", niveau:5, type:"saisie", typeLabel:"🤫 Lettres muettes & doublement",
+  question:"Écris correctement le mot : 'aporeter' est mal orthographié — quelle est la bonne forme ?",
+  phrase:"Il faut ___ ses affaires.",
+  reponse:"apporter",
+  conseil:{ titre:"⚠️ Doublement du p dans 'apporter'", texte:"'Apporter' s'écrit avec deux p. Le préfixe 'ap-' (forme de 'ad-' devant p) entraîne le doublement. Même règle pour : appeler, appuyer, apparaître, applaudir…", exemple:"apporter / appeler / appuyer / apparaître / applaudir" } },
+
+/* ══════════════ PRÉFIXES & SUFFIXES ══════════════ */
+{ theme:"prefixes", niveau:5, type:"qcm", typeLabel:"🧩 Préfixes & suffixes",
+  question:"Quel préfixe permet de former le contraire de 'heureux' ?",
+  phrase:"Il était ___ de la situation.",
+  choix:["A. in-heureux","B. mal-heureux","C. dé-heureux","D. im-heureux"],
+  reponse:"B",
+  conseil:{ titre:"ℹ️ Préfixe mal- / in- / im-", texte:"Le préfixe 'mal-' donne le contraire de nombreux adjectifs et noms. 'In-' et 'im-' s'ajoutent surtout aux adjectifs (impossible, injuste). 'Malheureux' est la forme consacrée.", exemple:"malheureux / malchanceux / malhonnête / inadapté / impossible" } },
+
+{ theme:"prefixes", niveau:5, type:"qcm", typeLabel:"🧩 Préfixes & suffixes",
+  question:"Quel mot est correctement formé avec le préfixe 're-' ?",
+  phrase:"Il doit ___ son travail.",
+  choix:["A. refaire","B. rfaire","C. re-faire","D. refèr"],
+  reponse:"A",
+  conseil:{ titre:"ℹ️ Préfixe re- / ré-", texte:"Le préfixe 're-' (ou 'ré-') signifie 'de nouveau, à nouveau'. Il se soude sans trait d'union au verbe de base. On écrit 'ré-' devant une voyelle (réapparaître) ou parfois 're-' (revoir).", exemple:"refaire / relire / recommencer / réapparaître / réorganiser" } },
+
+{ theme:"prefixes", niveau:4, type:"qcm", typeLabel:"🧩 Préfixes & suffixes",
+  question:"Quel suffixe permet de former un nom de métier à partir de 'jardiner' ?",
+  phrase:"Il est ___ de métier.",
+  choix:["A. jardineur","B. jardiniste","C. jardinier","D. jardinateur"],
+  reponse:"C",
+  conseil:{ titre:"ℹ️ Suffixe -ier / -ière", texte:"Le suffixe -ier (-ière au féminin) forme des noms de métier ou de personnes liées à une activité. Il est très productif en français.", exemple:"jardinier / boulanger / épicier / menuisier / fermier" } },
+
+{ theme:"prefixes", niveau:4, type:"qcm", typeLabel:"🧩 Préfixes & suffixes",
+  question:"Quel est le sens du préfixe dans 'désaccord' ?",
+  phrase:"Les deux équipes sont en désaccord.",
+  choix:["A. En avant","B. À nouveau","C. Contraire / absence","D. À côté de"],
+  reponse:"C",
+  conseil:{ titre:"ℹ️ Préfixe dés- / dé-", texte:"'Dés-' ou 'dé-' exprime l'idée contraire, la privation ou l'annulation. Même famille : désaccord, désordre, décourager, démonter, dénouer.", exemple:"désaccord / désordre / dénouer / décourager / démonter" } },
+
+{ theme:"prefixes", niveau:3, type:"qcm", typeLabel:"🧩 Préfixes & suffixes",
+  question:"Quel suffixe est correct pour former un adverbe à partir de 'lent' ?",
+  phrase:"Elle marche ___ .",
+  choix:["A. lentement","B. lentément","C. lentment","D. lentiment"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Formation des adverbes en -ment", texte:"Les adverbes de manière se forment en ajoutant -ment au féminin de l'adjectif. 'Lent' → 'lente' → 'lentement'. Si l'adjectif se termine par une voyelle au masculin, on ajoute -ment directement (vrai → vraiment).", exemple:"lent → lentement / doux → doucement / vrai → vraiment / facile → facilement" } },
+
+/* ══════════════ MOTS INVARIABLES & DIFFICULTÉS ══════════════ */
+{ theme:"invariables", niveau:6, type:"qcm", typeLabel:"🔒 Mots invariables & difficultés",
+  question:"Quelle est la bonne orthographe de cet adverbe ?",
+  phrase:"Elle a ___ bien travaillé.",
+  choix:["A. beaucoup","B. beaucoups","C. beaucoup's","D. baucoup"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ 'Beaucoup' : mot invariable", texte:"'Beaucoup' est un adverbe de quantité. Il est toujours invariable : on n'ajoute jamais de -s. Attention à l'orthographe : beau-coup (deux syllabes).", exemple:"Elle a beaucoup travaillé. / Il y a beaucoup d'élèves. / Merci beaucoup !" } },
+
+{ theme:"invariables", niveau:6, type:"qcm", typeLabel:"🔒 Mots invariables & difficultés",
+  question:"Quelle est la bonne orthographe ?",
+  phrase:"Il a ___ compris la leçon.",
+  choix:["A. bien","B. biens","C. bient","D. bien'"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ 'Bien' : adverbe invariable", texte:"'Bien' est un adverbe invariable (il ne prend jamais de -s comme adverbe). Il peut aussi être un nom (le bien commun) ou un adjectif attribut (c'est bien).", exemple:"Il parle bien. / Elles travaillent bien. / Le bien et le mal." } },
+
+{ theme:"invariables", niveau:5, type:"qcm", typeLabel:"🔒 Mots invariables & difficultés",
+  question:"Quelle est la bonne orthographe ?",
+  phrase:"Il faut agir ___ .",
+  choix:["A. maintenant","B. maintman","C. maintenent","D. mantenant"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Orthographe de 'maintenant'", texte:"'Maintenant' s'écrit en trois syllabes : main-te-nant. Astuce : pense à 'maintenir' → maintenant (ce qui est tenu en main, au présent).", exemple:"Il est maintenant trop tard. / Maintenant, je comprends." } },
+
+{ theme:"invariables", niveau:5, type:"qcm", typeLabel:"🔒 Mots invariables & difficultés",
+  question:"Quelle est la bonne orthographe ?",
+  phrase:"Elle est partie ___ sans prévenir.",
+  choix:["A. soudainement","B. soudainment","C. soudèment","D. soudénement"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Adverbe 'soudainement'", texte:"'Soudain' → féminin 'soudaine' → + -ment = 'soudainement'. La règle générale : féminin de l'adjectif + -ment.", exemple:"soudain → soudaine → soudainement / certain → certaine → certainement" } },
+
+{ theme:"invariables", niveau:4, type:"qcm", typeLabel:"🔒 Mots invariables & difficultés",
+  question:"Quelle est la bonne orthographe ?",
+  phrase:"Ce travail est ___ réussi.",
+  choix:["A. parfaitement","B. parfètement","C. parfaitement","D. parfeitement"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Adverbe 'parfaitement'", texte:"'Parfait' → féminin 'parfaite' → + -ment = 'parfaitement'. Attention à l'accent sur 'parfaite' qui disparaît dans 'parfaitement'.", exemple:"parfait → parfaite → parfaitement / complet → complète → complètement" } },
+
+{ theme:"invariables", niveau:4, type:"qcm", typeLabel:"🔒 Mots invariables & difficultés",
+  question:"Quelle est la bonne orthographe du mot en gras ?",
+  phrase:"Il a agi ___ (d'une façon qui mérite d'être approuvée).",
+  choix:["A. correctement","B. correctment","C. corectement","D. corréctement"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ 'Correctement' — doublement du r", texte:"'Correct' prend deux r (Latin 'correctus'). Au féminin : 'correcte'. L'adverbe : 'correctement'. Mémo : 'correct' vient de 'cor-rector' (deux r).", exemple:"correct / correcte / correctement / incorrectement" } },
+
+{ theme:"invariables", niveau:3, type:"saisie", typeLabel:"🔒 Mots invariables & difficultés",
+  question:"Écris correctement l'adverbe formé sur l'adjectif 'apparent'.",
+  phrase:"Cette solution est ___ simple.",
+  reponse:"apparemment",
+  conseil:{ titre:"⚠️ Adjectifs en -ent / -ant → adverbes en -emment / -amment", texte:"Les adjectifs terminés en -ent font des adverbes en -emment (son [amã]). Les adjectifs en -ant font des adverbes en -amment (même son). Attention : pas de 'e' dans -emment.", exemple:"apparent → apparemment / évident → évidemment / suffisant → suffisamment / courant → couramment" } },
+
+/* ══════════════ MAJUSCULES & TRAIT D'UNION ══════════════ */
+{ theme:"majuscules", niveau:6, type:"qcm", typeLabel:"🅰️ Majuscules & trait d'union",
+  question:"Laquelle de ces phrases est correctement orthographiée ?",
+  phrase:"",
+  choix:["A. Elle habite à Paris.","B. Elle habite à paris.","C. Elle habite À Paris.","D. Elle Habite à Paris."],
+  reponse:"A",
+  conseil:{ titre:"ℹ️ Majuscule pour les noms propres de lieux", texte:"Les noms propres (noms de personnes, de villes, de pays…) prennent toujours une majuscule. 'Paris' est un nom de ville → majuscule. Les mots courants comme 'habite', 'elle', 'à' gardent la minuscule (sauf en début de phrase).", exemple:"Elle habite à Paris. / Il est né en France. / La Seine traverse la ville." } },
+
+{ theme:"majuscules", niveau:6, type:"qcm", typeLabel:"🅰️ Majuscules & trait d'union",
+  question:"Laquelle de ces formes avec trait d'union est correcte ?",
+  phrase:"",
+  choix:["A. vingt et un","B. vingt-et-un","C. vingt-et un","D. vingtetun"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Trait d'union dans les nombres", texte:"On met un trait d'union entre les dizaines et les unités quand il n'y a pas de 'et' : vingt-deux, trente-cinq. Mais 'vingt et un', 'trente et un'… n'ont PAS de trait d'union (règle classique) ou peuvent en avoir (réforme 1990 : vingt-et-un admis).", exemple:"vingt-deux / vingt-cinq / trente et un (ou trente-et-un) / quatre-vingts" } },
+
+{ theme:"majuscules", niveau:5, type:"qcm", typeLabel:"🅰️ Majuscules & trait d'union",
+  question:"Quelle forme est correctement écrite ?",
+  phrase:"",
+  choix:["A. un arc-en-ciel","B. un arc en ciel","C. un arcenciel","D. un arc en-ciel"],
+  reponse:"A",
+  conseil:{ titre:"⚠️ Trait d'union dans les noms composés", texte:"Certains noms composés s'écrivent avec des traits d'union. Ils sont à mémoriser. 'Arc-en-ciel' prend deux traits d'union.", exemple:"arc-en-ciel / tire-bouchon / porte-monnaie / chef-d'œuvre / après-midi" } },
+
+{ theme:"majuscules", niveau:5, type:"qcm", typeLabel:"🅰️ Majuscules & trait d'union",
+  question:"Laquelle de ces phrases utilise correctement la majuscule ?",
+  phrase:"",
+  choix:["A. Le président de la République a parlé.","B. Le Président De La République a parlé.","C. le président de la République a parlé.","D. Le président de la république a parlé."],
+  reponse:"A",
+  conseil:{ titre:"ℹ️ Majuscule dans les titres et institutions", texte:"On met une majuscule au premier nom d'une institution ou d'un titre officiel : 'la République' (car c'est un nom propre d'entité). 'Le président' (titre de fonction) garde la minuscule en général.", exemple:"le président de la République / le ministre de l'Éducation nationale / la Cour de cassation" } },
+
+];
+
+/* ══════════════════════
+   ÉTAT
+══════════════════════ */
+let sessionQ = [];
+let curIdx = 0, score = 0, totalQ = 0;
+let selectedQcmLetter = null;
+
+/* ══════════════════════
+   SETUP
+══════════════════════ */
+document.querySelectorAll('.niv-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (btn.dataset.niv === 'tout') {
+            document.querySelectorAll('.niv-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.toggle('selected');
+        } else {
+            document.querySelector('[data-niv="tout"]').classList.remove('selected');
+            btn.classList.toggle('selected');
+            if (!document.querySelector('.niv-btn.selected')) btn.classList.add('selected');
+        }
+    });
+});
+
+function toggleTheme(btn) { btn.classList.toggle('selected'); }
+
+function changeNb(d) {
+    const el = document.getElementById('nbQuestions');
+    el.value = Math.min(60, Math.max(5, parseInt(el.value || 15) + d));
+}
+
+/* ══════════════════════
+   DÉMARRER
+══════════════════════ */
+function startApp() {
+    const niveaux = [];
+    document.querySelectorAll('.niv-btn.selected').forEach(b => niveaux.push(b.dataset.niv));
+
+    const themes = [];
+    document.querySelectorAll('.theme-btn.selected').forEach(b => themes.push(b.dataset.theme));
+
+    if (themes.length === 0) { alert("Sélectionne au moins un thème !"); return; }
+
+    let pool = allQuestions.filter(q => {
+        const nOk = niveaux.includes('tout') || niveaux.includes(String(q.niveau));
+        const tOk = themes.includes(q.theme);
+        return nOk && tOk;
+    });
+
+    if (pool.length === 0) { alert("Aucune question pour cette combinaison. Essaie d'autres thèmes ou niveaux."); return; }
+
+    pool.sort(() => Math.random() - 0.5);
+    totalQ = Math.min(parseInt(document.getElementById('nbQuestions').value) || 15, pool.length);
+    sessionQ = pool.slice(0, totalQ);
+    curIdx = 0; score = 0;
+
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+    document.getElementById('sidebarStats').style.display = 'flex';
+    document.getElementById('sidebarProgress').style.display = 'block';
+    document.getElementById('sidebarInfo').style.display = 'none';
+
+    showQuestion();
+}
+
+/* ══════════════════════
+   AFFICHER QUESTION
+══════════════════════ */
+function showQuestion() {
+    const q = sessionQ[curIdx];
+
+    // Sidebar
+    document.getElementById('sideScore').innerText  = score;
+    document.getElementById('sideQNum').innerText   = `${curIdx+1}/${totalQ}`;
+    document.getElementById('progressBar').style.width = `${(curIdx/totalQ)*100}%`;
+    document.getElementById('progFraction').innerText  = `${curIdx} / ${totalQ}`;
+    document.getElementById('quizCounter').innerText   = `${curIdx+1} / ${totalQ}`;
+    document.getElementById('conseilBox').classList.remove('visible');
+    selectedQcmLetter = null;
+
+    // Badge
+    const icon = q.typeLabel.split(' ')[0];
+    const label = q.typeLabel.replace(/^.\s*/, '').toUpperCase();
+    document.getElementById('themeBadgeIcon').innerText = icon;
+    document.getElementById('themeBadgeText').innerText = label;
+
+    // Question
+    document.getElementById('questionType').innerText = q.typeLabel;
+    document.getElementById('questionText').innerText  = q.question;
+
+    // Phrase (avec rendu HTML possible)
+    const phraseEl = document.getElementById('questionPhrase');
+    if (q.phrase && q.phrase.trim() !== '') {
+        phraseEl.innerHTML = `<div class="question-phrase">${q.phrase}</div>`;
+    } else {
+        phraseEl.innerHTML = '';
+    }
+
+    // Zone réponse
+    const az = document.getElementById('answerZone');
+    az.innerHTML = '';
+    document.getElementById('corrMsg').innerHTML = '';
+
+    if (q.type === 'qcm') {
+        // Grille 2 colonnes (ou 1 si <= 2 choix)
+        const cols = q.choix.length <= 2 ? 1 : 2;
+        az.innerHTML = `<div class="qcm-grid" style="grid-template-columns:repeat(${cols},1fr)" id="qcmGrid"></div>`;
+        const grid = document.getElementById('qcmGrid');
+        const letters = ['A','B','C','D'];
+        q.choix.forEach((c, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'qcm-btn';
+            btn.innerHTML = `<span class="q-letter">${letters[i]}</span>${c.replace(/^[A-D]\.\s*/,'')}`;
+            btn.onclick = () => selectQcm(letters[i], btn);
+            grid.appendChild(btn);
+        });
+    } else {
+        az.innerHTML = `<input type="text" class="answer-input" id="ansInput" placeholder="Tape ta réponse…" autocomplete="off" spellcheck="false">`;
+        const inp = document.getElementById('ansInput');
+        inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                if (!document.getElementById('btnVerify').classList.contains('hidden')) verifyStep();
+                else if (!document.getElementById('btnNext').classList.contains('hidden')) nextQuestion();
+            }
+        });
+        setTimeout(() => inp.focus(), 50);
+    }
+
+    document.getElementById('btnVerify').classList.remove('hidden');
+    document.getElementById('btnNext').classList.add('hidden');
+}
+
+/* ══════════════════════
+   SÉLECTION QCM
+══════════════════════ */
+function selectQcm(letter, btn) {
+    selectedQcmLetter = letter;
+    document.querySelectorAll('.qcm-btn').forEach(b => {
+        b.style.borderColor = ''; b.style.background = '';
+        b.querySelector('.q-letter').style.background = '';
+        b.querySelector('.q-letter').style.color = '';
+    });
+    btn.style.borderColor = 'var(--or)';
+    btn.style.background  = 'var(--or-bg)';
+    btn.querySelector('.q-letter').style.background = 'var(--or)';
+    btn.querySelector('.q-letter').style.color = 'white';
+}
+
+/* ══════════════════════
+   VÉRIFIER
+══════════════════════ */
+function verifyStep() {
+    const q = sessionQ[curIdx];
+    let correct = false;
+
+    if (q.type === 'qcm') {
+        if (!selectedQcmLetter) { alert("Sélectionne une réponse !"); return; }
+        correct = (selectedQcmLetter === q.reponse);
+        const letters = ['A','B','C','D'];
+
+        document.querySelectorAll('.qcm-btn').forEach((btn, i) => {
+            btn.style.borderColor = ''; btn.style.background = '';
+            btn.querySelector('.q-letter').style.background = '';
+            btn.querySelector('.q-letter').style.color = '';
+            btn.classList.remove('correct-ans','wrong-ans','disabled');
+
+            if (letters[i] === q.reponse) {
+                btn.classList.add('correct-ans');
+            } else if (letters[i] === selectedQcmLetter && !correct) {
+                btn.classList.add('wrong-ans');
+            } else {
+                btn.classList.add('disabled');
+            }
+        });
+
+        const bonneReponseTexte = q.choix.find(c => c.startsWith(q.reponse + '.'))?.replace(/^[A-D]\.\s*/,'') || '';
+        document.getElementById('corrMsg').innerHTML = correct
+            ? `<span style="color:var(--sage)">✅ Bonne réponse !</span>`
+            : `<span style="color:var(--rose)">❌ La bonne réponse était : </span><strong style="color:var(--sage)">${bonneReponseTexte}</strong>`;
+
+    } else {
+        const input = document.getElementById('ansInput');
+        const norm  = s => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,'');
+        const user  = norm(input.value);
+        const valides = q.reponse.split('|').map(v => norm(v));
+        correct = valides.includes(user);
+
+        if (correct) {
+            input.classList.add('correct');
+            document.getElementById('corrMsg').innerHTML = `<span style="color:var(--sage)">✅ Parfait !</span>`;
+        } else {
+            input.classList.add('wrong');
+            document.getElementById('corrMsg').innerHTML = `<span style="color:var(--rose)">❌</span> <strong style="color:var(--sage)">${q.reponse}</strong>`;
+        }
+    }
+
+    if (correct) {
+        score++;
+        document.getElementById('sideScore').innerText = score;
+    } else if (q.conseil) {
+        document.getElementById('conseilTitre').innerText   = q.conseil.titre;
+        document.getElementById('conseilTexte').innerText   = q.conseil.texte;
+        document.getElementById('conseilExemple').innerText = q.conseil.exemple ? "Ex : " + q.conseil.exemple : "";
+        document.getElementById('conseilBox').classList.add('visible');
+    }
+
+    document.getElementById('btnVerify').classList.add('hidden');
+    document.getElementById('btnNext').classList.remove('hidden');
+}
+
+/* ══════════════════════
+   SUIVANT
+══════════════════════ */
+function nextQuestion() {
+    curIdx++;
+    document.getElementById('conseilBox').classList.remove('visible');
+    if (curIdx < totalQ) showQuestion();
+    else finish();
+}
+
+/* ══════════════════════
+   RÉSULTAT
+══════════════════════ */
+function finish() {
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('result').classList.remove('hidden');
+    document.getElementById('sidebarStats').style.display = 'none';
+    document.getElementById('sidebarProgress').style.display = 'none';
+    document.getElementById('conseilBox').classList.remove('visible');
+
+    const pct  = score / totalQ;
+    const note = Math.round(pct * 20 * 10) / 10;
+
+    document.getElementById('finalScore').innerText  = note + "/20";
+    document.getElementById('scoreDetail').innerText =
+        `${score} bonne${score>1?'s':''} réponse${score>1?'s':''} sur ${totalQ}`;
+
+    setTimeout(() => { document.getElementById('resultBar').style.width = (pct*100)+"%"; }, 200);
+
+    const emoji = pct >= 0.9 ? "🏆" : pct >= 0.7 ? "🎯" : pct >= 0.5 ? "📚" : "💪";
+    document.getElementById('resultEmoji').innerText = emoji;
+
+    const medals = [
+        {emoji:"🥉",seuil:0.5},{emoji:"🥈",seuil:0.7},
+        {emoji:"🥇",seuil:0.9},{emoji:"🏆",seuil:1.0}
+    ];
+    document.getElementById('medalsRow').innerHTML = medals.map(m =>
+        `<div class="medal ${pct>=m.seuil?'earned':'unearned'}">${m.emoji}</div>`
+    ).join('');
+}
+</script>
+</body>
+</html>
