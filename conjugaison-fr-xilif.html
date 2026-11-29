@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conjugaison Hero – Édition Bureau</title>
+    <title>Conjugaison Hero</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -668,6 +668,75 @@
 
         .medal.earned { border-color: var(--gold); background: #fefde8; }
         .medal.unearned { opacity: 0.2; filter: grayscale(1); }
+    
+        /* Adaptation responsive et clavier tactile */
+        body { overflow-x: hidden; overflow-y: auto; padding: 16px 0; }
+        .main-panel, .stat-info, .temps-btn, input[type="number"] { min-width: 0; }
+        .nb-btn { flex-shrink: 0; }
+        .result-bar-wrap { max-width: 100%; }
+        .correction-msg, .conseil-texte, .conseil-exemple { overflow-wrap: anywhere; }
+        button { touch-action: manipulation; }
+        button:focus-visible { outline: 3px solid var(--blue2); outline-offset: 2px; }
+        #mobileConseil { display: none; }
+        @media (max-width: 1000px) {
+            .sidebar { width: 250px; padding: 24px; }
+            #setup, #quiz, #result { padding: 30px; gap: 24px; }
+            .temps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .verb-card { padding: 28px 20px; }
+            .nb-row { flex-wrap: wrap; gap: 10px; }
+        }
+        @media (max-width: 700px) {
+            body { display: block; padding: 0; min-height: 100vh; min-height: 100dvh; }
+            .app-shell { width: 100%; min-height: 100vh; min-height: 100dvh; border-radius: 0; flex-direction: column; overflow: visible; animation: none; }
+            .sidebar { width: 100%; padding: 14px 16px; gap: 10px; }
+            .logo-block { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+            .logo-icon { font-size: 1.7rem; margin: 0; grid-row: span 2; }
+            .logo-title { font-size: 1.35rem; }
+            .logo-title br { display: none; }
+            .logo-sub { font-size: .75rem; margin-top: 3px; color: rgba(255,255,255,.7); }
+            #sidebarInfo > div { padding: 10px !important; line-height: 1.4 !important; color: rgba(255,255,255,.75) !important; }
+            #sidebarInfo br:nth-of-type(3) { display: none; }
+            .sidebar-stats { flex-direction: row; gap: 8px; }
+            .stat-card { flex: 1; min-width: 0; padding: 8px 10px; gap: 8px; }
+            .stat-icon { font-size: 1.1rem; }
+            .stat-value { font-size: 1.15rem; }
+            .stat-label, .prog-label { color: rgba(255,255,255,.75); }
+            .prog-fraction { display: none; }
+            .prog-label { margin-bottom: 5px; }
+            #regleBox { display: none !important; }
+            #mobileConseil.visible { display: flex; background: #eaf4fa; border-color: #b0d4e9; padding: 12px; }
+            #mobileConseil .conseil-titre, #mobileConseil .conseil-exemple { color: #18577d; }
+            #mobileConseil .conseil-texte { color: var(--ink); }
+            #setup, #quiz, #result { padding: 18px 16px max(24px, env(safe-area-inset-bottom)); gap: 16px; overflow: visible; }
+            .setup-header h2 { font-size: 1.55rem; }
+            .temps-grid { gap: 8px; }
+            .temps-btn { padding: 11px 9px; min-height: 60px; overflow-wrap: anywhere; }
+            .temps-btn .t-name { font-size: .85rem; }
+            .temps-btn .t-ex { color: #596668; }
+            .nb-row { align-items: flex-start; }
+            .nb-input-wrap { max-width: 100%; }
+            .nb-hint { color: #596668; }
+            .btn-lancer, .btn-retry { width: 100%; padding: 14px 10px; min-height: 48px; font-size: .9rem; letter-spacing: .5px; }
+            .verb-card { padding: 20px 12px; }
+            .verb-infinitif { font-size: clamp(1.9rem, 9vw, 3rem); overflow-wrap: anywhere; }
+            .verb-card > div:last-child { flex-wrap: wrap; gap: 6px !important; }
+            .verb-personne { padding: 6px 16px; font-size: 1rem; }
+            .answer-input { font-size: 18px; padding: 13px 10px; min-height: 52px; }
+            .answer-zone { gap: 8px; }
+            .correction-msg:empty { display: none; }
+            .btn-verify, .btn-next { min-height: 48px; padding: 13px 8px; }
+            .result-note { font-size: 3.7rem; }
+            .result-emoji { font-size: 3.5rem; }
+            .medals { gap: 8px; }
+            .medal { width: 42px; height: 42px; }
+        }
+        @media (hover: none) {
+            button:hover { transform: none !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+
     </style>
 </head>
 <body>
@@ -678,7 +747,7 @@
     <aside class="sidebar">
         <div class="logo-block">
             <span class="logo-icon">✍️</span>
-            <div class="logo-title">Conjugaison<br>Hero</div>
+            <div class="logo-title">Conjugaison<br> Hero</div>
             <div class="logo-sub">24 verbes · 8 temps de l'indicatif</div>
         </div>
 
@@ -813,10 +882,11 @@
             <div class="answer-zone">
                 <input type="text" class="answer-input" id="ansVerb"
                     placeholder="Ex : je suis, nous allons, j'ai été…"
-                    autocomplete="off" spellcheck="false">
-                <div class="correction-msg" id="corrVerb"></div>
+                    autocomplete="off" autocorrect="off" autocapitalize="none" enterkeyhint="done" spellcheck="false" aria-label="Ta réponse : sujet et verbe conjugué">
+                <div class="correction-msg" id="corrVerb" role="status" aria-live="polite"></div>
             </div>
 
+            <div class="conseil-box" id="mobileConseil" aria-live="polite"></div>
             <div class="quiz-btns">
                 <button id="btnVerify" class="btn-verify" onclick="verifyStep()">✓ Vérifier</button>
                 <button id="btnNext" class="btn-next hidden" onclick="nextQuestion()">Continuer →</button>
@@ -1010,7 +1080,11 @@ function showQuestion() {
     document.getElementById('regleBox').classList.remove('visible');
     document.getElementById('btnVerify').classList.remove('hidden');
     document.getElementById('btnNext').classList.add('hidden');
-    setTimeout(() => input.focus(), 50);
+    input.readOnly = false;
+    document.getElementById('mobileConseil').classList.remove('visible');
+    if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 700) {
+        window.scrollTo(0, 0);
+    } else { setTimeout(() => input.focus(), 50); }
 }
 
 /* ══ Analyse intelligente de l'erreur ══ */
@@ -1135,9 +1209,12 @@ function verifyStep() {
     const input = document.getElementById('ansVerb');
     // Normalisation : accents ignorés + apostrophes unifiées + minuscules + espaces
     const normalize = s => s.trim().toLowerCase()
-        .replace(/[''`]/g, "'")           // apostrophes typographiques → '
+        .replace(/[’‘'`ʼ]/g, "'").replace(/\s+/g, ' ')           // apostrophes typographiques → '
         .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // supprime les accents pour comparaison souple
+    if (document.getElementById('btnVerify').classList.contains('hidden')) return;
     const user = normalize(input.value);
+    input.blur();
+    input.readOnly = true;
     const expected = normalize(q.reponse);
 
     if (user === expected) {
@@ -1154,9 +1231,13 @@ function verifyStep() {
         document.getElementById('regleTexte').innerText = conseil.texte;
         document.getElementById('regleExemple').innerText = conseil.exemple ? "Ex : " + conseil.exemple : "";
         document.getElementById('regleBox').classList.add('visible');
+        const mobile = document.getElementById('mobileConseil');
+        mobile.replaceChildren(...Array.from(document.getElementById('regleBox').children, el => { const clone = el.cloneNode(true); clone.removeAttribute('id'); return clone; }));
+        mobile.classList.add('visible');
     }
     document.getElementById('btnVerify').classList.add('hidden');
     document.getElementById('btnNext').classList.remove('hidden');
+    if (window.innerWidth <= 700) requestAnimationFrame(() => document.getElementById('corrVerb').scrollIntoView({block: 'nearest'}));
 }
 
 function nextQuestion() {
@@ -1173,6 +1254,7 @@ function finish() {
     document.getElementById('sidebarProgress').style.display = 'none';
     document.getElementById('regleBox').classList.remove('visible');
 
+    window.scrollTo(0, 0);
     const pct = score / totalQ;
     const note = Math.round(pct * 20 * 10) / 10;
     document.getElementById('finalScore').innerText = note + "/20";
